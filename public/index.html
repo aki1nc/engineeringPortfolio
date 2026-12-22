@@ -1,17 +1,92 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Portfolio Test</title>
-  <style>
-    body { font-family: system-ui, sans-serif; display: grid; place-items: center; height: 100vh; margin: 0; background: #0f172a; color: #f8fafc; }
-    .card { text-align: center; padding: 2rem; border: 1px solid #334155; border-radius: 12px; background: #1e293b; }
-  </style>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Engineering portfolio">
+	<title><!-- Add your name — Engineering Portfolio --></title>
+	<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="card">
-    <h1>It works! 🚀</h1>
-    <p>Connected to Cloudflare Workers via GitHub.</p>
-  </div>
+	<header class="site-header">
+		<nav class="site-nav" aria-label="Main navigation">
+			<!-- Add your name or logo here. -->
+			<a class="brand" href="#home">Your Name</a>
+			<ul>
+				<li><a href="#about">About</a></li>
+				<li><a href="#projects">Projects</a></li>
+				<li><a href="#experience">Experience</a></li>
+				<li><a href="#contact">Contact</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<main>
+		<section class="hero" id="home">
+			<!-- Add a short introduction, your engineering discipline, and a call to action. -->
+			<p class="eyebrow">[Your discipline or specialty]</p>
+			<h1>[Your name]</h1>
+			<p>[A short statement about what you do and what you are looking for.]</p>
+			<a class="button" href="#projects">Explore my work</a>
+		</section>
+
+		<section class="section" id="about">
+			<h2>About</h2>
+			<!-- Add your background, interests, and engineering approach here. -->
+			<p>[Write a short biography.]</p>
+			<!-- Add relevant skills, tools, or areas of expertise here. -->
+			<ul class="skills-list">
+				<li>[Skill or tool]</li>
+				<li>[Skill or tool]</li>
+				<li>[Skill or tool]</li>
+			</ul>
+		</section>
+
+		<section class="section" id="projects">
+			<h2>Selected Projects</h2>
+			<!-- Duplicate a project article for each project you want to feature. -->
+			<div class="project-grid">
+				<article class="project-card">
+					<!-- Add a project image here if you have one; include descriptive alt text. -->
+					<h3>[Project name]</h3>
+					<p>[Describe the problem, your contribution, and the result.]</p>
+					<p class="project-meta">[Technologies, methods, or tools used]</p>
+					<!-- Add a project, demo, or documentation link here. -->
+					<a href="#">[Project link]</a>
+				</article>
+
+				<article class="project-card">
+					<h3>[Project name]</h3>
+					<p>[Describe the problem, your contribution, and the result.]</p>
+					<p class="project-meta">[Technologies, methods, or tools used]</p>
+					<a href="#">[Project link]</a>
+				</article>
+			</div>
+		</section>
+
+		<section class="section" id="experience">
+			<h2>Experience &amp; Education</h2>
+			<!-- Add roles, internships, education, certifications, or awards here. -->
+			<article class="experience-item">
+				<h3>[Role, degree, or achievement]</h3>
+				<p>[Organization or institution] · [Dates]</p>
+				<p>[A brief description of your work or studies.]</p>
+			</article>
+		</section>
+
+		<section class="section" id="contact">
+			<h2>Contact</h2>
+			<!-- Add a brief invitation and your preferred contact details or profile links. -->
+			<p>[A short message for potential collaborators or employers.]</p>
+			<a href="mailto:your.email@example.com">your.email@example.com</a>
+		</section>
+	</main>
+
+	<footer class="site-footer">
+		<!-- Add your name and any footer details here. -->
+		<p>&copy; [Year] [Your name]</p>
+	</footer>
+
+	<script src="script.js" defer></script>
 </body>
 </html>
