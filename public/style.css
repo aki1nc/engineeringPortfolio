@@ -446,3 +446,103 @@ a:hover *, button:hover *, .project-card:hover *, .skill-grid article:hover *,
   .control-hint { bottom: 29px; }
   .location-prompt { bottom: 77px; }
 }
+
+
+/* Dark-fantasy HUD additions and chunky pixel hover states */
+.world-screen { background: #090e10; }
+.game-stage { background: #0d1717; }
+#game-canvas { background: #0d1717; }
+.scene-label {
+  color: #d9cfb4;
+  background: rgba(13,18,19,.92);
+  border-color: #777158;
+  box-shadow: 4px 4px 0 #05090b, inset 0 0 0 2px rgba(184,161,111,.12);
+}
+.rune-checklist {
+  position: absolute;
+  z-index: 4;
+  top: 15px;
+  right: 17px;
+  width: 188px;
+  padding: 10px 11px 9px;
+  color: #d8d0ba;
+  background: rgba(10,15,17,.88);
+  border: 3px solid #6e6953;
+  box-shadow: 4px 4px 0 rgba(0,0,0,.5), inset 0 0 0 2px rgba(199,177,126,.09);
+  image-rendering: pixelated;
+}
+.rune-checklist::before, .rune-checklist::after {
+  content: ""; position: absolute; width: 7px; height: 7px; background: #c4a765;
+}
+.rune-checklist::before { top: -3px; left: -3px; }
+.rune-checklist::after { bottom: -3px; right: -3px; }
+.rune-checklist-title {
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  color: #d7bc7d;
+  border-bottom: 1px solid #514c3e;
+  font: 7px/1.6 var(--pixel-head);
+  letter-spacing: .04em;
+}
+.rune-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  padding: 3px 4px;
+  color: #827f71;
+  font: 6px/1.5 var(--pixel-head);
+  transition: background 90ms steps(2), color 90ms steps(2);
+}
+.rune-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 14px;
+  height: 14px;
+  color: #8a8c7c;
+  border: 1px solid #686653;
+  font: 8px var(--pixel-head);
+}
+.rune-row.found { color: #f0d999; }
+.rune-row.found .rune-mark {
+  color: #1b211b;
+  background: #dfbf73;
+  border-color: #f8dfa0;
+  box-shadow: 0 0 8px rgba(228,194,115,.35);
+}
+.rune-row:hover { color: #171b16; background: #e8c66f; }
+.rune-row:hover .rune-mark { color: #171b16; border-color: #171b16; }
+/* A denser, pixel-grid texture carries the game identity onto the standard portfolio. */
+.overview-screen {
+  background-color: #101914;
+  background-image:
+    radial-gradient(rgba(134,151,104,.28) 1px, transparent 1.5px),
+    repeating-linear-gradient(0deg, rgba(156,170,119,.035) 0 2px, transparent 2px 8px),
+    repeating-linear-gradient(90deg, rgba(156,170,119,.025) 0 2px, transparent 2px 8px);
+  background-size: 8px 8px, 8px 8px, 8px 8px;
+}
+.overview-wrap { position: relative; }
+.pixel-frame, .photo-placeholder, .hero-image, .project-card, .skill-grid article, .timeline-item {
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 2px #080e0b, 5px 5px 0 rgba(0,0,0,.35);
+}
+/* Every interactive surface uses the same old-gold selection highlight. */
+button:hover, .pixel-button:hover, .hud-button:hover, .nav-button:hover,
+.portfolio-nav nav a:hover, .social-links a:hover, .footer-links a:hover,
+.menu-link:hover, .rune-row:hover {
+  color: #181b15 !important;
+  background-color: #e8c66f !important;
+  border-color: #f4dc9a !important;
+  text-shadow: none !important;
+}
+.portfolio-nav nav a, .social-links a, .footer-links a, .menu-link {
+  padding: 5px 7px;
+  transition: color 90ms steps(2), background 90ms steps(2);
+}
+@media (max-width: 700px) {
+  .rune-checklist { top: 9px; right: 8px; width: 137px; padding: 7px; }
+  .rune-checklist-title { font-size: 5px; padding-bottom: 5px; }
+  .rune-row { min-height: 18px; font-size: 5px; gap: 5px; }
+  .rune-mark { flex-basis: 12px; height: 12px; font-size: 6px; }
+  .scene-label { top: 9px; left: 8px; font-size: 5px; }
+}

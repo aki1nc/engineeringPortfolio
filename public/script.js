@@ -16,8 +16,8 @@
   const TILE_H = 32;
   const TOP_TILE_W = 64;
   const TOP_TILE_H = 44;
-  const WORLD_W = 26;
-  const WORLD_H = 22;
+  const WORLD_W = 50;
+  const WORLD_H = 42;
 
   const state = {
     screen: "title-screen",
@@ -30,69 +30,114 @@
     height: 0,
     dpr: 1,
     zoom: 1,
-    player: { x: 13, y: 15.4, facing: "up", moving: false, walkTime: 0 },
+    player: { x: 25, y: 26.2, facing: "down", moving: false, walkTime: 0 },
     keys: Object.create(null),
-    found: new Set(),
+    found: new Set(JSON.parse(localStorage.getItem("rune-fragments") || "[]")),
+    altarLift: 0,
+    handItem: null,
     popupTimer: 0,
     popupRemaining: AUTO_CLOSE_MS,
     popupStarted: 0,
     reducedMotion: localStorage.getItem("reduced-motion") === "true",
     now: 0
   };
+  state.altarLift = state.found.size * 7;
 
   const houses = [
-    { id: "workshop", title: "THE WORKSHOP", x: 6.2, y: 5.4, w: 3.0, d: 2.3, wall: "#92734b", roof: "#684332", trim: "#e0b86c", room: "workshop", anchor: { x: 6.2, y: 7.8 } },
-    { id: "library", title: "THE LIBRARY", x: 19.5, y: 5.4, w: 3.0, d: 2.3, wall: "#869477", roof: "#435e4b", trim: "#e3d59a", room: "library", anchor: { x: 19.5, y: 7.8 } },
-    { id: "guild", title: "THE GUILD HALL", x: 6.2, y: 16.1, w: 3.1, d: 2.4, wall: "#a18a6e", roof: "#655449", trim: "#d8bd83", room: "guild", anchor: { x: 6.2, y: 18.6 } },
-    { id: "records", title: "HALL OF RECORDS", x: 19.5, y: 16.1, w: 3.1, d: 2.4, wall: "#a18e62", roof: "#65533b", trim: "#e5c77b", room: "records", anchor: { x: 19.5, y: 18.6 } }
+    { id: "workshop", title: "THE WORKSHOP", x: 10, y: 10.2, w: 4.6, d: 3.6, wall: "#79634c", roof: "#392e2a", trim: "#b99b66", room: "workshop", style: "stable", anchor: { x: 10, y: 12.55 } },
+    { id: "library", title: "THE LIBRARY", x: 40, y: 10.2, w: 5.6, d: 4.0, wall: "#77766c", roof: "#303d40", trim: "#b8a47b", room: "library", style: "library", anchor: { x: 40, y: 12.85 } },
+    { id: "guild", title: "THE GUILD HALL", x: 10, y: 32.5, w: 5.4, d: 4.4, wall: "#68665d", roof: "#343538", trim: "#a99a7a", room: "guild", style: "guild", anchor: { x: 10, y: 35.35 } },
+    { id: "records", title: "HALL OF RECORDS", x: 40, y: 32.5, w: 5.1, d: 4.1, wall: "#88816e", roof: "#3e4140", trim: "#c4b184", room: "records", style: "records", anchor: { x: 40, y: 35.25 } }
   ];
 
-  const altar = { id: "altar", title: "THE OLD ALTAR", x: 13, y: 11.2 };
-
-  const trees = [
-    [0.8,0.9,1],[3.5,0.7,0],[7.8,0.8,2],[12.1,0.8,1],[17.2,0.8,0],[22.8,0.9,2],[25.2,3.7,1],
-    [25.1,8.2,0],[25.0,13.4,2],[25.1,18.8,1],[22.3,21.0,0],[18.0,21.1,2],[13.0,21.0,1],[8.5,21.0,0],[3.5,21.0,2],[0.8,18.0,1],[0.8,13.1,0],[0.8,8.2,2],
-    [3.2,3.0,0],[9.7,2.2,2],[16.5,2.3,1],[22.4,3.0,0],
-    [3.4,9.9,1],[9.8,8.7,0],[16.8,8.3,2],[22.4,9.5,1],
-    [3.3,13.6,0],[9.7,14.2,2],[16.8,14.4,1],[22.4,13.7,0],
-    [3.4,18.1,2],[9.7,19.0,1],[16.8,19.0,0],[22.4,18.1,2],
-    [5.0,11.1,1],[21.2,11.3,0],[5.1,15.2,2],[21.0,15.2,1]
-  ].map(([x,y,v],i) => ({ x:x+.5, y:y+.5, variant:v, phase:i*1.731, sway:0 }));
+  const altar = { id: "altar", title: "THE OLD ALTAR", x: 25, y: 21.2 };
 
   const cottages = [
-    {x:2.4,y:5.1,w:2.05,d:1.7,roof:'#73513d',wall:'#9a805f',trim:'#d7b878',label:'THE INN'},
-    {x:23.4,y:5.1,w:2.05,d:1.7,roof:'#4b6250',wall:'#8c9b76',trim:'#d7c98d',label:'COTTAGE'},
-    {x:2.4,y:17.0,w:2.05,d:1.7,roof:'#65513d',wall:'#a38b68',trim:'#dfbf83',label:'STABLE'},
-    {x:23.4,y:17.0,w:2.05,d:1.7,roof:'#52604a',wall:'#909678',trim:'#e0c77f',label:'WOODSHED'}
+    {x:4.2,y:5.2,w:2.7,d:2.0,roof:'#40332e',wall:'#776650',trim:'#a88b5b',label:'THE INN'},
+    {x:45.8,y:5.2,w:2.7,d:2.0,roof:'#34413b',wall:'#727b68',trim:'#a89a70',label:'COTTAGE'},
+    {x:4.2,y:38.2,w:2.7,d:2.0,roof:'#413632',wall:'#82725b',trim:'#b79a65',label:'STABLE'},
+    {x:45.8,y:38.2,w:2.7,d:2.0,roof:'#343d38',wall:'#78806f',trim:'#b09b70',label:'WOODSHED'}
   ];
 
-  const grassClumps = Array.from({length:92},(_,i)=>{
-    const x=1.1+((i*37)%235)/10;
-    const y=1.1+((i*61)%196)/10;
-    return {x,y,phase:i*2.37,size:0.55+((i*17)%7)/10};
+  const grassClumps = Array.from({length:430},(_,i)=>{
+    const x=1.1+((i*73)%474)/10;
+    const y=1.1+((i*117)%394)/10;
+    return {x,y,phase:i*2.371,size:0.55+((i*17)%7)/10};
   });
 
   const pathSegments = [
-    {a:[13,11.2],b:[8.0,7.7],width:.67},{a:[13,11.2],b:[19.5,7.7],width:.67},
-    {a:[13,11.2],b:[8.0,18.5],width:.67},{a:[13,11.2],b:[19.5,18.5],width:.67},
-    {a:[13,11.2],b:[13,4.0],width:.52},{a:[13,11.2],b:[13,20.5],width:.52},
-    {a:[8.0,7.7],b:[4.0,5.8],width:.45},{a:[19.5,7.7],b:[22.6,5.8],width:.45},
-    {a:[8.0,18.5],b:[4.0,17.8],width:.45},{a:[19.5,18.5],b:[22.6,17.8],width:.45}
+    {a:[25,21.2],b:[25,10.0],width:.95},
+    {a:[25,10.0],b:[10,12.55],width:.78},{a:[25,10.0],b:[40,12.85],width:.78},
+    {a:[25,21.2],b:[25,32.0],width:1.0},
+    {a:[25,32.0],b:[10,35.35],width:.82},{a:[25,32.0],b:[40,35.25],width:.82},
+    {a:[10,12.55],b:[10,35.35],width:.46},{a:[40,12.85],b:[40,35.25],width:.46},
+    {a:[10,12.55],b:[4.2,5.2],width:.42},{a:[40,12.85],b:[45.8,5.2],width:.42},
+    {a:[10,35.35],b:[4.2,38.2],width:.42},{a:[40,35.25],b:[45.8,38.2],width:.42},
+    {a:[25,10],b:[18,5.2],width:.44},{a:[25,10],b:[32,5.2],width:.44},
+    {a:[25,32],b:[18,38],width:.44},{a:[25,32],b:[32,38],width:.44}
   ];
 
+  // Dense woodland around the village edge and a protective ring around the altar.
+  // Keep clear lanes through the paths and around every doorway.
+  const trees = (() => {
+    const out=[];
+    const add=(x,y,v,phase)=>{
+      if(x<1.0||y<1.0||x>WORLD_W-1||y>WORLD_H-1)return;
+      if(houses.some(h=>Math.abs(x-h.x)<h.w/2+1.1&&Math.abs(y-h.y)<h.d/2+1.1))return;
+      if(cottages.some(c=>Math.abs(x-c.x)<c.w/2+.7&&Math.abs(y-c.y)<c.d/2+.7))return;
+      if(Math.hypot(x-altar.x,y-altar.y)<4.9)return;
+      if(isTopPath(x,y))return;
+      if(out.some(t=>Math.hypot(t.x-x,t.y-y)<1.15))return;
+      out.push({x,y,variant:v,phase,sway:0});
+    };
+    let idx=0;
+    for(let x=1.0;x<WORLD_W;x+=1.75){add(x,1.0,idx%3,idx*1.73);add(x,WORLD_H-1.0,(idx+1)%3,idx*2.11);idx++;}
+    for(let y=2.0;y<WORLD_H-1;y+=1.8){add(1.0,y,idx%3,idx*1.73);add(WORLD_W-1.0,y,(idx+1)%3,idx*2.11);idx++;}
+    for(let i=0;i<190;i++){
+      const x=1.4+hashNoise(i,2,5)*(WORLD_W-2.8);
+      const y=1.4+hashNoise(i,9,7)*(WORLD_H-2.8);
+      add(x,y,i%3,i*2.13);
+    }
+    // Ancient trees encircle the altar, leaving a southern approach open.
+    for(let i=0;i<17;i++){
+      const a=(Math.PI*2*i/17)-Math.PI/2;
+      if(Math.sin(a)>.78)continue;
+      const r=5.5+(i%3)*.55;
+      add(altar.x+Math.cos(a)*r,altar.y+Math.sin(a)*r,i%3,i*1.91);
+    }
+    return out;
+  })();
+
   const lanterns = [
-    {x:9.3,y:8.8},{x:16.7,y:8.8},{x:9.2,y:13.0},{x:16.8,y:13.0},
-    {x:6.2,y:9.9},{x:19.5,y:9.9},{x:6.2,y:14.2},{x:19.5,y:14.2},
-    {x:12.0,y:8.6},{x:14.0,y:8.6},{x:12.0,y:14.5},{x:14.0,y:14.5}
+    {x:17.4,y:13.5},{x:32.6,y:13.5},{x:17.3,y:29.2},{x:32.7,y:29.2},
+    {x:8.0,y:15.5},{x:42.0,y:15.5},{x:8.0,y:31.0},{x:42.0,y:31.0},
+    {x:24.0,y:15.2},{x:26.0,y:15.2},{x:24.0,y:27.5},{x:26.0,y:27.5},
+    {x:15.5,y:7.2},{x:34.5,y:7.2},{x:15.5,y:37.0},{x:34.5,y:37.0}
   ];
 
   const decor = [
-    {x:3.6,y:7.6,kind:"sign",label:"BUILDS"},{x:22.2,y:7.6,kind:"sign",label:"NOTES"},
-    {x:3.7,y:17.7,kind:"sign",label:"PEOPLE"},{x:22.3,y:17.7,kind:"sign",label:"RECORDS"},
-    {x:11.0,y:6.9,kind:"rock"},{x:15.0,y:16.9,kind:"rock"},{x:10.2,y:12.0,kind:"rock"},
-    {x:10.0,y:11.1,kind:"bush"},{x:16.0,y:11.1,kind:"bush"},{x:5.1,y:11.8,kind:"bush"},{x:20.7,y:11.8,kind:"bush"},
-    {x:12.2,y:18.5,kind:"flowers",phase:1.2},{x:13.8,y:5.2,kind:"flowers",phase:2.8},
-    {x:12.8,y:8.6,kind:"well"},{x:17.2,y:16.8,kind:"bench"},{x:4.8,y:15.1,kind:"barrels"},{x:21.0,y:7.8,kind:"barrels"}
+    {x:5.9,y:13.4,kind:"sign",label:"BUILDS"},{x:43.9,y:14.0,kind:"sign",label:"BOOKS"},
+    {x:5.8,y:35.8,kind:"sign",label:"GUILD"},{x:44.2,y:35.8,kind:"sign",label:"RECORDS"},
+    {x:21.0,y:18.3,kind:"rock"},{x:29.0,y:24.3,kind:"rock"},{x:20.5,y:25.0,kind:"rock"},
+    {x:16.2,y:20.0,kind:"bush"},{x:33.8,y:22.4,kind:"bush"},{x:15.2,y:25.0,kind:"bush"},{x:34.2,y:18.5,kind:"bush"},
+    {x:22.8,y:14.3,kind:"flowers",phase:1.2},{x:27.2,y:28.3,kind:"flowers",phase:2.8},
+    {x:19.3,y:20.5,kind:"well"},{x:30.2,y:23.8,kind:"bench"},{x:7.2,y:14.6,kind:"barrels"},{x:43.0,y:15.1,kind:"barrels"},
+    {x:11.8,y:14.0,kind:"bench"},{x:37.2,y:15.5,kind:"bench"}
+  ];
+
+  const horses = [
+    {x:8.6,y:10.0,phase:0.4,lookAt:0},{x:10.7,y:10.1,phase:2.3,lookAt:0}
+  ];
+  const worldItems = [
+    {id:"servo",x:13.1,y:13.3,name:"MICRO SERVO",kind:"servo",color:"#c6a36b"},
+    {id:"circuit",x:14.1,y:13.6,name:"CONTROL BOARD",kind:"circuit",color:"#719c80"},
+    {id:"rover",x:13.2,y:14.5,name:"TINY ROBOT",kind:"robot",color:"#8e9db4"},
+    {id:"gear",x:14.5,y:14.4,name:"BRASS GEAR",kind:"gear",color:"#c59a55"}
+  ];
+  const workbench = {x:12.1,y:13.35};
+  const park = {x:34.1,y:12.7,w:6.0,h:5.0};
+  const parkVisitors = [
+    {x:33.0,y:12.8,phase:.3,kind:"walker"},{x:34.8,y:14.7,phase:2.2,kind:"reader"},{x:36.1,y:12.2,phase:4.1,kind:"walker"}
   ];
 
   const rooms = {
@@ -166,19 +211,29 @@
       canvas.width = pxW;
       canvas.height = pxH;
     }
-    state.zoom = clamp(Math.min(rect.width / 1450, rect.height / 720), .73, 1.14);
+    state.zoom = rect.width < 650 ? .98 : clamp(Math.min(rect.width / 880, rect.height / 560), 1.18, 1.58);
     ctx.imageSmoothingEnabled = false;
     return true;
   }
 
   function updateRuneUI() {
-    byId("quest-status").textContent = `RUNE FRAGMENTS ${state.found.size} / 4`;
+    byId("quest-status").textContent = `RUNES ${state.found.size} / 4`;
     byId("rune-pips").querySelectorAll("i").forEach((pip,i) => pip.classList.toggle("found", i < state.found.size));
+    document.querySelectorAll("[data-rune]").forEach((row)=>{
+      const key=row.dataset.rune;
+      const unlocked=state.found.has(key);
+      row.classList.toggle("found",unlocked);
+      const label=row.querySelector(".rune-name");
+      const mark=row.querySelector(".rune-mark");
+      if(label)label.textContent=unlocked?({workshop:"CREATION",library:"KNOWLEDGE",guild:"LEADERSHIP",records:"ACHIEVEMENT"}[key]||key.toUpperCase()):"???";
+      if(mark)mark.textContent=unlocked?"✓":"?";
+    });
   }
 
   function addRune(roomId) {
     if (state.found.has(roomId)) return;
     state.found.add(roomId);
+    localStorage.setItem("rune-fragments",JSON.stringify([...state.found]));
     updateRuneUI();
   }
 
@@ -186,9 +241,9 @@
     const inside = state.scene === "interior" && state.activeRoom;
     const title = inside ? rooms[state.activeRoom].title : "THE FORGOTTEN WORKSHOP";
     byId("scene-title").textContent = title;
-    byId("scene-label").textContent = inside ? `${title}  /  INTERIOR` : "THE OLD COURTYARD";
-    byId("footer-location").textContent = inside ? `${title} · INTERIOR` : "THE OLD COURTYARD";
-    byId("footer-note").textContent = inside ? "WALK UP TO A DISPLAY. PRESS E TO INSPECT." : "FIND THE FOUR SHARDS. RESTORE THE ALTAR.";
+    byId("scene-label").textContent = inside ? `${title}  /  INTERIOR` : "THE ASHEN VILLAGE";
+    byId("footer-location").textContent = inside ? `${title} · INTERIOR` : "THE ASHEN VILLAGE";
+    byId("footer-note").textContent = inside ? "WALK UP TO A DISPLAY. PRESS E TO INSPECT." : "FOUR RUNES SLEEP IN THE VILLAGE. FIND THEM.";
   }
 
   function beginGame() {
@@ -198,7 +253,7 @@
     switchScreen("world-screen");
     state.scene = "overworld";
     state.activeRoom = null;
-    state.player = { x:13, y:14.0, facing:"right", moving:false, walkTime:0 };
+    state.player = { x:25, y:26.2, facing:"down", moving:false, walkTime:0 };
     state.gameRunning = true;
     state.keys = Object.create(null);
     setSceneLabels();
@@ -568,16 +623,16 @@
   // ---------------------------------------------------------------------------
   // Zelda-style top-down overworld. Interiors keep their separate isometric view.
   // ---------------------------------------------------------------------------
-  const hashNoise = (x,y,n=0) => {
+  function hashNoise(x,y,n=0){
     const v=Math.sin(x*127.1+y*311.7+n*74.7)*43758.5453;
     return v-Math.floor(v);
-  };
+  }
   const topPoint = (x,y) => ({x:Math.round(x*TOP_TILE_W),y:Math.round(y*TOP_TILE_H)});
-  const segmentDistance = (px,py,ax,ay,bx,by) => {
+  function segmentDistance(px,py,ax,ay,bx,by){
     const dx=bx-ax,dy=by-ay;
-    const t=clamp(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1);
+    const t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1)));
     return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));
-  };
+  }
   function isTopPath(x,y){
     if(Math.hypot(x-altar.x,y-altar.y)<1.75)return true;
     return pathSegments.some(seg=>segmentDistance(x,y,seg.a[0],seg.a[1],seg.b[0],seg.b[1])<seg.width);
@@ -596,8 +651,8 @@
       return;
     }
     const path=isTopPath(tx+.5,ty+.5);
-    const grass=['#34704a','#34734c','#326b46','#39764d','#306744','#39704a'];
-    const stone=['#8b8866','#99916c','#817f5e','#a09670','#898362'];
+    const grass=['#263f35','#2b493a','#294336','#304b3b','#263e34','#314a3b'];
+    const stone=['#686b60','#777568','#62665c','#817b69','#6a6c60'];
     ctx.fillStyle=path?stone[Math.floor(hashNoise(tx,ty,1)*stone.length)]:grass[Math.floor(hashNoise(tx,ty,1)*grass.length)];
     ctx.fillRect(x,y,TOP_TILE_W,TOP_TILE_H);
     // Tight, high-frequency pixel texture gives the ground the dense 16-bit look.
@@ -616,7 +671,7 @@
       for(let i=0;i<4;i++){
         const px=x+Math.floor(hashNoise(tx,ty,i+41)*13)*4;
         const py=y+Math.floor(hashNoise(ty,tx,i+57)*10)*4;
-        ctx.fillStyle=i===0?'#bed27d':'#56864e';ctx.fillRect(px,py,2,5);
+        ctx.fillStyle=i===0?'#8d9d66':'#426148';ctx.fillRect(px,py,2,5);
       }
     }else{
       ctx.fillStyle='rgba(60,58,42,.20)';ctx.fillRect(x+8,y+8,7,3);ctx.fillRect(x+37,y+29,9,3);
@@ -654,7 +709,7 @@
     // Dark outline under each canopy clump.
     ctx.fillStyle='#102f26';
     blocks.forEach(([bx,by,bw,bh])=>ctx.fillRect(x+bx*s+sway-4,cy+by*s+4,bw*s+8,bh*s));
-    const greens=tree.variant===1?['#246343','#2d7749','#3a8950','#4b9852']:tree.variant===2?['#1d5a43','#286a49','#367d4a','#488c4c']:['#205f3f','#2e7548','#3c884d','#58a153'];
+    const greens=tree.variant===1?['#183d31','#22513b','#2b5b3c','#3c7043']:tree.variant===2?['#17392f','#204b37','#2a563c','#386a42']:['#1b4030','#24533a','#2e603e','#416f47'];
     blocks.forEach(([bx,by,bw,bh],i)=>{
       ctx.fillStyle=greens[i%greens.length];ctx.fillRect(x+bx*s+sway,cy+by*s,bw*s,bh*s);
       ctx.fillStyle='rgba(13,54,37,.42)';ctx.fillRect(x+bx*s+sway,cy+(by+bh-5)*s,bw*s,5*s);
@@ -663,7 +718,7 @@
     for(let i=0;i<19;i++){
       const px=x+(-28+hashNoise(tree.x,tree.y,i)*60)*s+sway;
       const py=cy+(-43+hashNoise(tree.y,tree.x,i+30)*49)*s;
-      ctx.fillStyle=i%4===0?'#8abd61':i%3===0?'#5aa353':'#397f4d';
+      ctx.fillStyle=i%4===0?'#78915b':i%3===0?'#496c48':'#31563e';
       ctx.fillRect(Math.round(px/4)*4,Math.round(py/4)*4,4+(i%3)*2,4);
     }
     ctx.fillStyle='#9ac76a';ctx.fillRect(x-15*s+sway,cy-39*s,8*s,4*s);ctx.fillRect(x+12*s+sway,cy-17*s,7*s,4*s);
@@ -683,77 +738,243 @@
   function drawTopHouse(house,small=false){
     const x=Math.round(house.x*TOP_TILE_W),y=Math.round(house.y*TOP_TILE_H);
     const w=(house.w||3)*TOP_TILE_W,h=(house.d||2.3)*TOP_TILE_H;
-    const l=x-w/2,t=y-h/2;
-    const wallH=small?12:17;
-    ctx.fillStyle='rgba(7,20,17,.42)';ctx.fillRect(l-13,t+9,w+27,h+29);
-    // Side wall and front wall visible below the roof edge.
-    ctx.fillStyle=house.wall||'#92734b';ctx.fillRect(l+7,t+13,w-14,h-5);
-    ctx.fillStyle='rgba(35,31,23,.62)';ctx.fillRect(l+7,t+h-13,w-14,16);
-    ctx.fillStyle='#30251e';ctx.fillRect(l+9,t+h-18,w-18,4);
-    // Pixelated roof silhouette with stepped corners.
-    const roof=house.roof||'#684332';
-    ctx.fillStyle='#171f1a';
-    ctx.fillRect(l+1,t+1,w-2,h-15);ctx.fillRect(l-4,t+8,w+8,h-30);
-    ctx.fillStyle=roof;ctx.fillRect(l+4,t+4,w-8,h-22);ctx.fillRect(l,t+10,w,h-34);
-    ctx.fillStyle='rgba(255,226,162,.16)';ctx.fillRect(l+7,t+6,w-14,5);
-    // Dense roof shingle pattern, with a brighter top-left light edge.
-    for(let yy=t+12;yy<t+h-24;yy+=11){
-      for(let xx=l+8;xx<l+w-8;xx+=13){
-        const n=hashNoise(Math.floor(xx),Math.floor(yy),4);
-        ctx.fillStyle=n>.68?'rgba(232,196,129,.24)':n<.2?'rgba(17,26,21,.28)':'rgba(0,0,0,.12)';
-        ctx.fillRect(xx+(Math.floor(yy/11)%2?5:0),yy,8,5);
-        ctx.fillStyle='rgba(255,233,184,.13)';ctx.fillRect(xx+1+(Math.floor(yy/11)%2?5:0),yy+1,3,2);
+    const l=x-w/2,t=y-h/2,style=house.style||"cottage";
+    ctx.fillStyle='rgba(2,7,7,.55)';ctx.fillRect(l-18,t+18,w+36,h+38);
+    // Foundation and walls. Extra depth pixels make the buildings feel grounded.
+    ctx.fillStyle='#171d1b';ctx.fillRect(l+1,t+17,w-2,h+8);
+    ctx.fillStyle=house.wall||'#756b59';ctx.fillRect(l+7,t+13,w-14,h-4);
+    ctx.fillStyle='rgba(15,18,17,.48)';ctx.fillRect(l+8,t+h-23,w-16,20);
+    for(let yy=t+24;yy<t+h-26;yy+=23){
+      ctx.fillStyle='rgba(224,211,173,.11)';ctx.fillRect(l+11,yy,w-22,2);
+      ctx.fillStyle='rgba(9,13,12,.18)';ctx.fillRect(l+11,yy+11,w-22,2);
+    }
+    if(style==="guild"){
+      // Roman basilica facade with a broken triangular pediment and tall stone columns.
+      ctx.fillStyle='#242a2b';ctx.fillRect(l-16,t-4,w+32,h*.42);
+      ctx.fillStyle='#565b56';ctx.fillRect(l-10,t+1,w+20,12);
+      for(let step=0;step<7;step++){
+        ctx.fillStyle=step%2?'#77796f':'#8d8978';
+        ctx.fillRect(x-w*.32+step*8,t-34+step*7,w*.64-step*16,8);
       }
+      ctx.fillStyle='#aaa18a';ctx.fillRect(x-8,t-40,16,8);ctx.fillRect(x-4,t-47,8,7);
+      const cols=5;
+      for(let i=0;i<cols;i++){
+        const cx=l+30+i*((w-60)/(cols-1));
+        ctx.fillStyle='#252a29';ctx.fillRect(cx-9,t+10,18,h*.58+6);
+        ctx.fillStyle='#b3ad98';ctx.fillRect(cx-6,t+13,12,h*.56);
+        ctx.fillStyle='#d2c5a5';ctx.fillRect(cx-10,t+12,20,6);ctx.fillRect(cx-9,t+h*.56,18,6);
+        ctx.fillStyle='#59605a';ctx.fillRect(cx-2,t+20,3,h*.46);
+      }
+      ctx.fillStyle='#171b1c';ctx.fillRect(x-23,t+h-48,46,48);
+      ctx.fillStyle='#8e826a';ctx.fillRect(x-18,t+h-45,36,4);ctx.fillRect(x-13,t+h-40,26,31);
+      ctx.fillStyle='#2a3030';ctx.fillRect(x-9,t+h-37,18,28);
+      ctx.fillStyle='#ae9470';ctx.fillRect(l+12,t+h-10,w-24,7);ctx.fillRect(l+19,t+h-3,w-38,5);
+      // Weathered cracks and missing blocks.
+      ctx.fillStyle='#333735';ctx.fillRect(l+20,t+40,5,19);ctx.fillRect(l+w-38,t+70,7,4);ctx.fillRect(x+25,t+4,12,5);
+      ctx.fillStyle='#a99a7b';ctx.fillRect(l+20,t+39,2,11);ctx.fillRect(l+w-39,t+69,4,2);
+      ctx.fillStyle='#33393a';ctx.fillRect(x-w*.28,t-4,18,8);ctx.fillRect(x+w*.21,t-13,9,9);
+    }else if(style==="library"){
+      // A broad, multi-wing archive with a slate roof, dormers, and illuminated windows.
+      ctx.fillStyle='#242e30';ctx.fillRect(l-13,t+1,w+26,h*.52);
+      ctx.fillStyle='#344448';ctx.fillRect(l-8,t+5,w+16,h*.42);
+      ctx.fillStyle='#59645f';ctx.fillRect(l+3,t+10,w-6,8);
+      for(let yy=t+24;yy<t+h-27;yy+=13){
+        for(let xx=l+15;xx<l+w-10;xx+=22){
+          ctx.fillStyle='#171f20';ctx.fillRect(xx,yy,14,18);
+          ctx.fillStyle=(Math.floor(xx/22+yy/13)%3===0)?'#d6b976':'#798f83';ctx.fillRect(xx+3,yy+3,8,12);
+          ctx.fillStyle='#2e3430';ctx.fillRect(xx+6,yy+3,2,12);
+        }
+      }
+      ctx.fillStyle='#b3a47f';ctx.fillRect(x-36,t-10,72,14);ctx.fillRect(x-27,t-21,54,12);ctx.fillRect(x-16,t-32,32,12);
+      ctx.fillStyle='#202728';ctx.fillRect(x-20,t-18,40,32);ctx.fillStyle='#8d947e';ctx.fillRect(x-13,t-14,26,23);
+      ctx.fillStyle='#242d2b';ctx.fillRect(x-13,t+h-50,26,51);ctx.fillStyle='#d6bd83';ctx.fillRect(x-5,t+h-47,10,44);
+      ctx.fillStyle='#bba77d';ctx.fillRect(l+8,t+h-18,w-16,7);ctx.fillRect(l+18,t+h-11,w-36,5);
+      ctx.fillStyle='#7f897d';ctx.fillRect(l+12,t+18,4,6);ctx.fillRect(l+w-17,t+18,4,6);
+    }else if(style==="records"){
+      // Civic records office: symmetrical stonework, dome, portico, and fenced grounds.
+      ctx.fillStyle='#4c504b';ctx.fillRect(l-12,t+10,w+24,h*.56);
+      ctx.fillStyle='#9a927d';ctx.fillRect(l-5,t+15,w+10,10);
+      ctx.fillStyle='#73776d';ctx.fillRect(l+2,t+24,w-4,h*.44);
+      ctx.fillStyle='#252b29';ctx.fillRect(x-w*.25,t-15,w*.5,42);
+      for(let i=0;i<7;i++){ctx.fillStyle=i%2?'#918b78':'#aaa18b';ctx.fillRect(x-54+i*18,t-29+(i<3?i*5:(6-i)*5),18,8);}
+      ctx.fillStyle='#b0a68e';ctx.fillRect(x-42,t-43,84,13);ctx.fillRect(x-30,t-51,60,10);ctx.fillRect(x-12,t-57,24,8);
+      for(let i=0;i<6;i++){
+        const cx=l+25+i*((w-50)/5);
+        ctx.fillStyle='#2d302e';ctx.fillRect(cx-7,t+33,14,h*.39+4);
+        ctx.fillStyle='#c4b99c';ctx.fillRect(cx-4,t+34,8,h*.39);
+        ctx.fillStyle='#e0d2b0';ctx.fillRect(cx-8,t+31,16,5);
+      }
+      ctx.fillStyle='#1e2423';ctx.fillRect(x-21,t+h-44,42,45);ctx.fillStyle='#8a7d62';ctx.fillRect(x-16,t+h-41,32,40);
+      ctx.fillStyle='#202725';ctx.fillRect(x-9,t+h-36,18,35);
+      ctx.fillStyle='#c8b98e';ctx.fillRect(l+8,t+h-9,w-16,6);ctx.fillRect(l+16,t+h-3,w-32,5);
+      ctx.fillStyle='#d5c7a4';ctx.fillRect(x-40,t+3,80,4);
+    }else if(style==="stable"){
+      // Stable/workshop: timber shed, wide awning, open stalls, and warm interior light.
+      ctx.fillStyle='#171b18';ctx.fillRect(l-8,t+2,w+16,h-9);
+      ctx.fillStyle='#4a3730';ctx.fillRect(l,t+7,w,h-20);
+      ctx.fillStyle='#65503d';ctx.fillRect(l+5,t+12,w-10,h-28);
+      ctx.fillStyle='#302522';ctx.fillRect(l+9,t+18,w-18,h-40);
+      ctx.fillStyle='#281f1d';ctx.fillRect(l+13,t+25,w-26,h-47);
+      ctx.fillStyle='#6f5841';ctx.fillRect(l-5,t+4,w+10,8);ctx.fillRect(l+3,t+12,5,h-24);ctx.fillRect(l+w-8,t+12,5,h-24);
+      for(let i=0;i<3;i++){
+        const bx=l+17+i*((w-34)/3);
+        ctx.fillStyle='#161b18';ctx.fillRect(bx,t+34,(w-46)/3,h-57);
+        ctx.fillStyle='#b58c5a';ctx.fillRect(bx,t+34,4,h-57);ctx.fillRect(bx+(w-46)/3-4,t+34,4,h-57);
+        ctx.fillStyle='#9d8057';ctx.fillRect(bx,t+34,(w-46)/3,5);
+      }
+      ctx.fillStyle='#40302a';ctx.fillRect(l-8,t-10,w+16,20);ctx.fillStyle=house.roof||'#392e2a';ctx.fillRect(l-4,t-16,w+8,12);ctx.fillRect(l+4,t-23,w-8,8);
+      for(let xx=l+8;xx<l+w-8;xx+=14){ctx.fillStyle='rgba(210,172,111,.27)';ctx.fillRect(xx,t-14,8,3);}
+      ctx.fillStyle='#b99b66';ctx.fillRect(l+9,t+h-15,w-18,5);ctx.fillRect(l+15,t+h-10,w-30,4);
+      ctx.fillStyle='#271f1c';ctx.fillRect(x-14,t+h-35,28,35);ctx.fillStyle='#90633d';ctx.fillRect(x-10,t+h-31,20,31);
+      ctx.fillStyle='#d6ad69';ctx.fillRect(x+4,t+h-18,3,3);
+    }else{
+      // Small village cottages have uneven timber beams and patched slate roofs.
+      ctx.fillStyle='#292b25';ctx.fillRect(l-7,t+7,w+14,h-12);
+      ctx.fillStyle=house.wall||'#82745d';ctx.fillRect(l+4,t+15,w-8,h-27);
+      ctx.fillStyle='#302b29';ctx.fillRect(l-8,t-8,w+16,16);
+      ctx.fillStyle=house.roof||'#42403a';ctx.fillRect(l-3,t-13,w+6,10);ctx.fillRect(l+6,t-20,w-12,8);
+      for(let xx=l+8;xx<l+w-8;xx+=15){ctx.fillStyle='rgba(221,210,177,.16)';ctx.fillRect(xx,t-10,8,3);}
+      ctx.fillStyle='#211f1d';ctx.fillRect(x-12,t+h-34,24,34);ctx.fillStyle='#8a6541';ctx.fillRect(x-8,t+h-31,16,30);
+      ctx.fillStyle='#b5a17a';ctx.fillRect(l+7,t+h-8,w-14,5);
     }
-    // Ridge beam and trim.
-    ctx.fillStyle=house.trim||'#dfbd78';ctx.fillRect(l+8,t+7,w-16,4);ctx.fillRect(l+8,t+h-24,w-16,4);
-    ctx.fillStyle='rgba(25,31,24,.65)';ctx.fillRect(l+w/2-3,t+8,6,h-33);
-    // Windows glow on the front-facing wall.
-    if(!small){
-      ctx.fillStyle='#2d261f';ctx.fillRect(l+18,t+h-21,15,12);ctx.fillRect(l+w-33,t+h-21,15,12);
-      ctx.fillStyle='#e6bd6e';ctx.fillRect(l+21,t+h-18,9,7);ctx.fillRect(l+w-30,t+h-18,9,7);
-      ctx.fillStyle='#755335';ctx.fillRect(l+25,t+h-21,2,12);ctx.fillRect(l+w-26,t+h-21,2,12);
+    // Aged stone steps and doorstep.
+    ctx.fillStyle='#242a26';ctx.fillRect(x-37,t+h+3,74,7);ctx.fillStyle='#958a71';ctx.fillRect(x-33,t+h+4,66,5);ctx.fillRect(x-25,t+h+10,50,4);
+    // Window lamps flicker as warm pixels.
+    if(style!=="guild"&&style!=="stable"){
+      const winY=t+h-49;
+      ctx.fillStyle='#171e1a';ctx.fillRect(l+20,winY,18,19);ctx.fillRect(l+w-38,winY,18,19);
+      ctx.fillStyle='#b58b4f';ctx.fillRect(l+23,winY+3,12,13);ctx.fillRect(l+w-35,winY+3,12,13);
+      ctx.fillStyle='#f0c77c';ctx.fillRect(l+27,winY+5,4,8);ctx.fillRect(l+w-31,winY+5,4,8);
     }
-    // Doorway and little threshold.
-    ctx.fillStyle='#231d18';ctx.fillRect(x-12,t+h-19,24,24);
-    ctx.fillStyle='#765034';ctx.fillRect(x-8,t+h-16,16,18);
-    ctx.fillStyle='#d8b96e';ctx.fillRect(x+3,t+h-8,3,3);
-    ctx.fillStyle='#b39a70';ctx.fillRect(x-19,t+h+5,38,5);ctx.fillRect(x-15,t+h+10,30,4);
-    if(house.label||house.title){
-      const label=house.label||house.title.replace('THE ','');
-      ctx.fillStyle='#171c17';ctx.fillRect(x-60,t-13,120,14);
-      ctx.fillStyle=house.trim||'#d9bd7e';ctx.fillRect(x-57,t-11,114,10);
-      ctx.fillStyle='#211e17';ctx.font='8px "Press Start 2P", monospace';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillText(label.length>14?label.slice(0,13):label,x,t-6);
-    }
+    const label=house.label||house.title.replace('THE ','');
+    ctx.fillStyle='#111714';ctx.fillRect(x-75,t-72,150,17);ctx.strokeStyle=house.trim||'#b99b66';ctx.lineWidth=2;ctx.strokeRect(x-75,t-72,150,17);
+    ctx.fillStyle='#dfc58c';ctx.font='8px "Press Start 2P", monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label.length>17?label.slice(0,16):label,x,t-63);
+  }
+
+  function drawHorse(horse,time){
+    const p=topPoint(horse.x,horse.y),x=p.x,y=p.y;
+    const cycle=(time/1000+horse.phase)%5.8;
+    const look=cycle>3.2?Math.sin((cycle-3.2)*1.3):0;
+    const nod=state.reducedMotion?0:Math.round(Math.sin(time*.002+horse.phase)*1.2);
+    ctx.fillStyle='rgba(4,7,6,.38)';ctx.fillRect(x-26,y+8,54,8);
+    ctx.fillStyle='#34241d';ctx.fillRect(x-18,y-4,9,19);ctx.fillRect(x+8,y-4,9,19);
+    ctx.fillStyle='#4a3328';ctx.fillRect(x-20,y-20,40,26);ctx.fillRect(x-24,y-15,48,17);
+    ctx.fillStyle='#76513a';ctx.fillRect(x-14,y-24,31,24);ctx.fillRect(x-8,y-29,21,12);
+    ctx.fillStyle='#8a6344';ctx.fillRect(x-12,y-22,25,6);ctx.fillRect(x-18,y-12,33,5);
+    // Head looks around every few seconds, then settles back into an idle pose.
+    const hx=x+17+Math.round(look*5),hy=y-25+nod;
+    ctx.fillStyle='#4d3528';ctx.fillRect(hx-3,hy-7,12,20);ctx.fillRect(hx+3,hy+7,9,8);
+    ctx.fillStyle='#8a6344';ctx.fillRect(hx,hy-4,9,10);ctx.fillStyle='#201918';ctx.fillRect(hx+6,hy,3,3);
+    ctx.fillStyle='#29201c';ctx.fillRect(hx-1,hy-13,3,8);ctx.fillRect(hx+6,hy-12,3,7);
+    ctx.fillStyle='#241b18';ctx.fillRect(x-20,y-23,8,3);ctx.fillRect(x-16,y-27,9,5);
+    ctx.fillStyle='#b48b5c';ctx.fillRect(x-14,y-21,12,2);
+  }
+  function drawWorkbench(){
+    const p=topPoint(workbench.x,workbench.y),x=p.x,y=p.y;
+    ctx.fillStyle='rgba(3,7,6,.38)';ctx.fillRect(x-44,y+9,88,9);
+    ctx.fillStyle='#3f2c22';ctx.fillRect(x-36,y-8,72,9);ctx.fillRect(x-30,y+1,7,17);ctx.fillRect(x+23,y+1,7,17);
+    ctx.fillStyle='#987047';ctx.fillRect(x-40,y-15,80,10);ctx.fillStyle='#c09a60';ctx.fillRect(x-35,y-13,70,3);
+    ctx.fillStyle='#252d2b';ctx.fillRect(x-25,y-22,13,8);ctx.fillStyle='#a3b0a1';ctx.fillRect(x-22,y-20,7,4);
+    ctx.fillStyle='#b99358';ctx.fillRect(x+4,y-25,6,11);ctx.fillRect(x+1,y-19,12,4);
+  }
+  function drawWorkshopTrinkets(){
+    worldItems.forEach((item,i)=>{
+      const p=topPoint(item.x,item.y),x=p.x,y=p.y;
+      ctx.fillStyle='rgba(1,5,5,.38)';ctx.fillRect(x-10,y+4,22,4);
+      ctx.fillStyle=item.color;ctx.fillRect(x-8,y-8,16,10);
+      ctx.fillStyle='#20282a';ctx.fillRect(x-10,y-10,20,3);
+      if(item.kind==='servo'){ctx.fillStyle='#dad3c0';ctx.fillRect(x-4,y-13,8,5);ctx.fillStyle='#64696a';ctx.fillRect(x-3,y-4,6,4);}
+      if(item.kind==='circuit'){ctx.fillStyle='#e3c77a';ctx.fillRect(x-5,y-6,3,3);ctx.fillRect(x+2,y-2,3,3);ctx.fillStyle='#c4d6bb';ctx.fillRect(x-1,y-11,2,4);}
+      if(item.kind==='robot'){ctx.fillStyle='#d9e1da';ctx.fillRect(x-4,y-13,8,7);ctx.fillStyle='#a34a42';ctx.fillRect(x-2,y-11,2,2);ctx.fillRect(x+1,y-11,2,2);}
+      if(item.kind==='gear'){ctx.fillStyle='#f0d28c';ctx.fillRect(x-3,y-7,6,7);ctx.fillRect(x-8,y-4,16,3);}
+    });
+  }
+  function drawStableSignAndHay(){
+    const x=topPoint(6.6,11.9).x,y=topPoint(6.6,11.9).y;
+    ctx.fillStyle='#3b2c20';ctx.fillRect(x-2,y-34,4,35);ctx.fillStyle='#8e6b42';ctx.fillRect(x-33,y-38,66,13);ctx.fillStyle='#dbc18a';ctx.fillRect(x-28,y-35,56,7);
+    ctx.fillStyle='#29251d';ctx.font='6px "Press Start 2P", monospace';ctx.textAlign='center';ctx.fillText('STABLE',x,y-30);
+    // Hay bales just inside the open side of the shed.
+    const b=topPoint(7.3,11.8);ctx.fillStyle='#92743d';ctx.fillRect(b.x-13,b.y-10,24,11);ctx.fillStyle='#d2b36c';ctx.fillRect(b.x-10,b.y-12,18,4);ctx.fillRect(b.x-5,b.y-8,3,8);
+  }
+  function drawWorldItem(item){
+    const p=topPoint(item.x,item.y),x=p.x,y=p.y;
+    ctx.fillStyle='rgba(1,5,5,.4)';ctx.fillRect(x-9,y+3,18,5);
+    ctx.fillStyle=item.color;ctx.fillRect(x-7,y-8,14,10);ctx.fillStyle='#111a19';ctx.fillRect(x-8,y-10,16,3);
+    if(item.kind==='servo'){ctx.fillStyle='#e2d8c3';ctx.fillRect(x-3,y-13,6,5);ctx.fillStyle='#566067';ctx.fillRect(x-2,y-3,4,4);}
+    else if(item.kind==='circuit'){ctx.fillStyle='#f1d17d';ctx.fillRect(x-4,y-6,3,3);ctx.fillRect(x+2,y-2,3,3);}
+    else if(item.kind==='robot'){ctx.fillStyle='#d7e0dc';ctx.fillRect(x-4,y-13,8,6);ctx.fillStyle='#a34a42';ctx.fillRect(x-2,y-11,2,2);}
+    else{ctx.fillStyle='#f0d18b';ctx.fillRect(x-2,y-12,4,8);ctx.fillRect(x-7,y-8,14,3);}
+  }
+  function drawPark(time){
+    const x=park.x*TOP_TILE_W,y=park.y*TOP_TILE_H,w=park.w*TOP_TILE_W,h=park.h*TOP_TILE_H;
+    ctx.fillStyle='rgba(10,22,18,.65)';ctx.fillRect(x-w/2,y-h/2,w,h);
+    ctx.fillStyle='#293e31';ctx.fillRect(x-w/2+8,y-h/2+8,w-16,h-16);
+    for(let i=0;i<28;i++){const px=x-w/2+18+hashNoise(i,park.y,3)*(w-36),py=y-h/2+15+hashNoise(park.x,i,5)*(h-30);ctx.fillStyle=i%3?'#466042':'#a1a66e';ctx.fillRect(px,py,3,4);}
+    // Little reading garden with two benches and a clipped hedge border.
+    ctx.fillStyle='#182721';ctx.fillRect(x-w/2+8,y-h/2+8,w-16,5);ctx.fillRect(x-w/2+8,y+h/2-13,w-16,5);
+    for(const bx of [x-60,x+60]){ctx.fillStyle='#433020';ctx.fillRect(bx-24,y+28,48,7);ctx.fillRect(bx-19,y+35,6,10);ctx.fillRect(bx+13,y+35,6,10);ctx.fillStyle='#977044';ctx.fillRect(bx-25,y+24,50,6);}
+    ctx.fillStyle='#68705a';ctx.fillRect(x-10,y-18,20,5);ctx.fillStyle='#a6a17d';ctx.fillRect(x-7,y-24,14,6);
+  }
+  function drawParkVisitor(n,time){
+    let x=n.x,y=n.y;
+    if(n.kind==='walker'){x+=Math.sin(time*.00028+n.phase)*.65;y+=Math.cos(time*.00022+n.phase)*.35;}
+    const p=topPoint(x,y),px=p.x,py=p.y;
+    const bob=n.kind==='reader'?Math.sin(time*.001+n.phase)*.5:Math.sin(time*.009+n.phase)*2;
+    ctx.fillStyle='rgba(3,7,6,.35)';ctx.fillRect(px-10,py+4,20,5);
+    ctx.fillStyle='#2c2930';ctx.fillRect(px-7,py-17+bob,14,17);ctx.fillStyle='#a5a18d';ctx.fillRect(px-4,py-17+bob,8,15);
+    ctx.fillStyle='#9a7056';ctx.fillRect(px-6,py-29+bob,12,12);ctx.fillStyle='#24201e';ctx.fillRect(px-7,py-31+bob,14,5);
+    if(n.kind==='reader'){ctx.fillStyle='#e1d3a6';ctx.fillRect(px+5,py-15+bob,10,7);ctx.fillStyle='#785f3d';ctx.fillRect(px+9,py-15+bob,1,7);}
+    else{ctx.fillStyle='#4a4035';ctx.fillRect(px-5,py-1+bob,4,6);ctx.fillRect(px+2,py-1-bob,4,6);}
+  }
+  function drawRecordsFence(){
+    const x=40*TOP_TILE_W,y=36.9*TOP_TILE_H,halfW=4.0*TOP_TILE_W,halfH=2.7*TOP_TILE_H;
+    ctx.fillStyle='#201f1d';
+    for(let xx=x-halfW;xx<=x+halfW;xx+=28){ctx.fillRect(xx,y-halfH,5,17);ctx.fillRect(xx,y+halfH-17,5,17);}
+    for(let yy=y-halfH;yy<=y+halfH;yy+=28){ctx.fillRect(x-halfW,yy,5,17);ctx.fillRect(x+halfW,yy,5,17);}
+    ctx.fillStyle='#93876c';ctx.fillRect(x-halfW,y-halfH,halfW*2,4);ctx.fillRect(x-halfW,y+halfH-4,halfW*2,4);ctx.fillRect(x-halfW,y-halfH,4,halfH*2);ctx.fillRect(x+halfW-4,y-halfH,4,halfH*2);
+    // Deliberate gate opening at the southern approach.
+    ctx.fillStyle='#151b19';ctx.fillRect(x-43,y+halfH-8,86,18);ctx.fillStyle='#b59c6d';ctx.fillRect(x-43,y+halfH-8,5,18);ctx.fillRect(x+38,y+halfH-8,5,18);
+    for(const gx of [x-48,x+48]){ctx.fillStyle='#c4b48b';ctx.fillRect(gx-3,y+halfH-21,6,13);ctx.fillRect(gx-7,y+halfH-25,14,5);}
   }
   function drawTopAltar(time){
     const x=Math.round(altar.x*TOP_TILE_W),y=Math.round(altar.y*TOP_TILE_H);
-    const complete=state.found.size===4;
-    ctx.fillStyle='rgba(7,19,17,.42)';ctx.fillRect(x-67,y-46,134,93);
-    ctx.fillStyle='#263a36';ctx.fillRect(x-62,y-41,124,78);
-    ctx.fillStyle='#586c5d';ctx.fillRect(x-56,y-35,112,65);
-    ctx.fillStyle='#9aa68b';ctx.fillRect(x-48,y-27,96,49);
-    ctx.fillStyle='#47594d';ctx.fillRect(x-41,y-20,82,35);
-    ctx.fillStyle='#c6bd91';ctx.fillRect(x-31,y-14,62,24);
-    ctx.fillStyle='#7d896d';ctx.fillRect(x-25,y-10,50,16);
-    // Four rune sockets around the central stone.
+    const progress=state.found.size,complete=progress===4;
+    // Dark ritual clearing and concentric moss-covered stones.
+    ctx.fillStyle='rgba(5,10,11,.55)';ctx.beginPath();ctx.ellipse(x,y+8,138,82,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#1b2928';ctx.beginPath();ctx.ellipse(x,y+3,119,71,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#303b38';ctx.beginPath();ctx.ellipse(x,y,103,61,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#59615a';ctx.beginPath();ctx.ellipse(x,y-4,82,47,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#2a3432';ctx.beginPath();ctx.ellipse(x,y-7,66,37,0,0,Math.PI*2);ctx.fill();
+    // Broken rune stones on the rim.
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6,rx=x+Math.cos(a)*99,ry=y+Math.sin(a)*54;
+      ctx.fillStyle=i%2?'#4a554d':'#747866';ctx.fillRect(rx-8,ry-5,16,10);ctx.fillStyle='#1b2927';ctx.fillRect(rx-5,ry+3,11,3);
+    }
+    // The relic is drawn first, then the stone covers its lower half. Each rune lifts it farther out.
+    const lift=state.altarLift;
+    ctx.fillStyle='#12191a';ctx.fillRect(x-18,y-61-lift,36,8);ctx.fillRect(x-22,y-53-lift,44,31);ctx.fillRect(x-16,y-22-lift,32,12);ctx.fillRect(x-7,y-10-lift,14,8);
+    ctx.fillStyle='#a88b54';ctx.fillRect(x-14,y-57-lift,28,5);ctx.fillRect(x-18,y-51-lift,36,25);ctx.fillRect(x-12,y-25-lift,24,10);ctx.fillRect(x-5,y-14-lift,10,5);
+    ctx.fillStyle='#263c40';ctx.fillRect(x-11,y-50-lift,22,26);ctx.fillStyle='#c6b37b';ctx.fillRect(x-3,y-47-lift,6,18);ctx.fillRect(x-8,y-40-lift,16,5);
+    ctx.fillStyle='#e0c98c';ctx.fillRect(x-2,y-64-lift,4,6);
+    // Broken rock face and moss conceal the shield's lower section.
+    ctx.fillStyle='#151c1b';ctx.fillRect(x-29,y-27,58,35);
+    ctx.fillStyle='#8a8c79';ctx.fillRect(x-22,y-32,44,15);ctx.fillRect(x-17,y-42,34,12);
+    ctx.fillStyle='#46534d';ctx.fillRect(x-18,y-24,36,36);ctx.fillRect(x-13,y+10,26,11);ctx.fillRect(x-6,y+20,12,8);
+    ctx.fillStyle='#6e7963';ctx.fillRect(x-22,y-26,8,5);ctx.fillRect(x+13,y-29,9,5);
+    // Four rune sockets brighten individually as the fragments return.
     const colors=['#d7b66f','#8eb3a5','#b4a0d1','#c98e72'];
     for(let i=0;i<4;i++){
-      const a=i*Math.PI/2-Math.PI/4,sx=x+Math.cos(a)*38,sy=y+Math.sin(a)*22;
-      ctx.fillStyle=state.found.size>i?colors[i]:'#4d5b4d';ctx.fillRect(sx-7,sy-7,14,14);
-      ctx.fillStyle=state.found.size>i?'#fff0b8':'#27372c';ctx.fillRect(sx-3,sy-3,6,6);
+      const a=i*Math.PI/2-Math.PI/4,sx=x+Math.cos(a)*55,sy=y+Math.sin(a)*30;
+      ctx.fillStyle=progress>i?colors[i]:'#202c2a';ctx.fillRect(sx-7,sy-7,14,14);
+      ctx.fillStyle=progress>i?'#fff0b8':'#0c1414';ctx.fillRect(sx-3,sy-3,6,6);
     }
     if(complete){
       const pulse=state.reducedMotion?0:Math.round(Math.sin(time*.006)*2);
-      drawPixelCrest(x,y-9+pulse,1.1);
-      ctx.fillStyle='rgba(249,220,139,.14)';ctx.fillRect(x-75,y-68,150,12);
-    }else{
-      ctx.fillStyle='#d4c18c';ctx.fillRect(x-10,y-7,20,14);
-      ctx.fillStyle='#394a3b';ctx.fillRect(x-5,y-3,10,7);
+      drawPixelCrest(x,y-86+pulse,1.18);
+      ctx.fillStyle=`rgba(238,201,119,${.12+.08*Math.sin(time*.004)})`;ctx.fillRect(x-82,y-133,164,5);
     }
-    if(!state.reducedMotion&&complete){ctx.fillStyle=`rgba(255,220,137,${.12+.08*Math.sin(time*.004)})`;ctx.fillRect(x-82,y-75,164,150);}
   }
+
   function drawPixelCrest(x,y,scale=1){
     const u=4*scale;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
     // Eight-bit shield silhouette with gold edge, dark enamel, and AP monogram.
@@ -794,51 +1015,105 @@
     }
   }
   function drawTuxedoPlayer(time){
-    const p=topPoint(state.player.x,state.player.y);
-    const x=p.x,y=p.y;
-    const walk=state.player.moving&&!state.reducedMotion?Math.round(Math.sin(state.player.walkTime*12)*3):0;
-    const left=state.player.facing==='left';
-    ctx.fillStyle='rgba(4,12,10,.48)';ctx.fillRect(x-20,y+11,40,9);ctx.fillRect(x-13,y+17,26,4);
-    // Polished shoes and trouser legs.
-    ctx.fillStyle='#11151a';ctx.fillRect(x-12,y-2+walk,10,13);ctx.fillRect(x+3,y-2-walk,10,13);
-    ctx.fillStyle='#39424a';ctx.fillRect(x-12,y+7+walk,11,5);ctx.fillRect(x+3,y+7-walk,11,5);
-    ctx.fillStyle='#171c24';ctx.fillRect(x-15,y+10+walk,14,6);ctx.fillRect(x+2,y+10-walk,14,6);
-    // Tailored black tuxedo jacket with white shirt panel and lapels.
-    ctx.fillStyle='#10151c';ctx.fillRect(x-16,y-24,32,27);ctx.fillRect(x-20,y-18,7,20);ctx.fillRect(x+13,y-18,7,20);
-    ctx.fillStyle='#323b46';ctx.fillRect(x-13,y-22,26,22);
-    ctx.fillStyle='#f3eee0';ctx.fillRect(x-5,y-22,10,23);ctx.fillRect(x-4,y-1,8,4);
-    ctx.fillStyle='#11151b';ctx.fillRect(x-13,y-22,7,12);ctx.fillRect(x+6,y-22,7,12);
-    ctx.fillStyle='#e1d8c4';ctx.fillRect(x-3,y-20,6,12);
-    ctx.fillStyle='#a63e37';ctx.fillRect(x-2,y-17,4,5);ctx.fillRect(x-3,y-12,6,7);
-    ctx.fillStyle='#d8b66b';ctx.fillRect(x-2,y-2,4,3);
-    // Head, ears, hair, and pixel face.
-    ctx.fillStyle='#3b2922';ctx.fillRect(x-12,y-45,24,23);ctx.fillRect(x-15,y-40,4,10);ctx.fillRect(x+11,y-40,4,10);
-    ctx.fillStyle='#c58c64';ctx.fillRect(x-9,y-41,18,17);ctx.fillRect(x-12,y-36,3,7);ctx.fillRect(x+9,y-36,3,7);
-    ctx.fillStyle='#202029';ctx.fillRect(x-12,y-48,24,8);ctx.fillRect(x-8,y-53,18,7);ctx.fillRect(x-15,y-44,6,8);
-    ctx.fillStyle='#392b27';ctx.fillRect(x-10,y-44,7,4);ctx.fillRect(x+3,y-44,8,4);
-    // Face orientation: turn eyes and fringe toward left/right, retain profile at vertical movement.
-    ctx.fillStyle='#201d20';
-    if(left){ctx.fillRect(x-7,y-34,3,3);ctx.fillRect(x-12,y-31,3,4);}
-    else{ctx.fillRect(x+4,y-34,3,3);ctx.fillRect(x+9,y-31,3,4);}
-    ctx.fillStyle='#f1d0a6';ctx.fillRect(left?x-10:x+7,y-28,3,2);
-  }
-  function drawFogTop(time,left,top,right,bottom){
-    if(state.reducedMotion)return;
-    const clouds=[
-      {x:6.5,y:9.1,w:4.8,h:1.1,s:.8,p:0},{x:19.5,y:13.0,w:5.2,h:1.2,s:-.6,p:1.7},
-      {x:12.4,y:19.4,w:6.0,h:1.1,s:.52,p:3.4},{x:14.0,y:5.8,w:4.0,h:.9,s:-.42,p:5.2}
-    ];
-    for(const c of clouds){
-      const drift=Math.sin(time*.00016+c.p)*42+c.s*time*.006;
-      const cx=Math.round(c.x*TOP_TILE_W+drift),cy=Math.round(c.y*TOP_TILE_H+Math.sin(time*.00022+c.p)*10);
-      ctx.fillStyle='rgba(187,210,191,.035)';
-      for(let i=0;i<8;i++){
-        const bx=cx+(i-4)*22,by=cy+Math.sin(i*1.4+c.p)*7;
-        ctx.fillRect(bx,by,44,14);ctx.fillRect(bx+9,by-7,25,8);ctx.fillRect(bx+17,by+12,31,8);
-      }
-      ctx.fillStyle='rgba(200,219,202,.025)';ctx.fillRect(cx-c.w*TOP_TILE_W/2,cy-12,c.w*TOP_TILE_W,34);
+    const p=topPoint(state.player.x,state.player.y),x=p.x,y=p.y;
+    const moving=state.player.moving&&!state.reducedMotion;
+    const step=moving?Math.sin(state.player.walkTime*13):0;
+    const idle=state.reducedMotion?0:Math.sin(time*.0022+0.7);
+    const facing=state.player.facing||'down';
+    const bob=moving?Math.abs(step)*-2:Math.round(idle*1.1);
+    const armSwing=moving?step*4:Math.sin(time*.0017+1.1)*1.4;
+    ctx.fillStyle='rgba(1,6,7,.52)';ctx.fillRect(x-20,y+8,40,9);ctx.fillRect(x-13,y+14,26,4);
+    // Long charcoal trousers, polished shoes, and a clear two-frame walking step.
+    ctx.fillStyle='#11151a';ctx.fillRect(x-11,y-12+(step>0?2:0),9,18);ctx.fillRect(x+2,y-12+(step<0?2:0),9,18);
+    ctx.fillStyle='#3b4246';ctx.fillRect(x-12,y+3+(step>0?2:0),11,5);ctx.fillRect(x+1,y+3+(step<0?2:0),12,5);
+    ctx.fillStyle='#080d12';ctx.fillRect(x-14,y+7+(step>0?2:0),14,6);ctx.fillRect(x+1,y+7+(step<0?2:0),15,6);
+    // Coat torso and animated arms. Idle arms move subtly; walking arms swing opposite the legs.
+    ctx.fillStyle='#0c1118';ctx.fillRect(x-15,y-40+bob,30,29);ctx.fillRect(x-19,y-36+bob,7,22);ctx.fillRect(x+12,y-36+bob,7,22);
+    ctx.fillStyle='#29313b';ctx.fillRect(x-12,y-38+bob,24,24);
+    ctx.fillStyle='#111923';ctx.fillRect(x-18,y-34+bob+armSwing,7,17);ctx.fillRect(x+11,y-34+bob-armSwing,7,17);
+    ctx.fillStyle='#bd8967';ctx.fillRect(x-18,y-18+bob+armSwing,7,5);ctx.fillRect(x+11,y-18+bob-armSwing,7,5);
+    // White shirt, crisp lapels, small waistcoat buttons, and burgundy tie.
+    ctx.fillStyle='#eee8dc';ctx.fillRect(x-4,y-39+bob,8,25);ctx.fillStyle='#11151c';ctx.fillRect(x-12,y-39+bob,7,12);ctx.fillRect(x+5,y-39+bob,7,12);
+    ctx.fillStyle='#d9d0bf';ctx.fillRect(x-2,y-37+bob,4,10);ctx.fillStyle='#8e3737';ctx.fillRect(x-2,y-35+bob,4,5);ctx.fillRect(x-3,y-30+bob,6,7);
+    ctx.fillStyle='#b99d69';ctx.fillRect(x-1,y-20+bob,2,2);ctx.fillRect(x-1,y-14+bob,2,2);
+    // Head silhouette changes with direction. Up shows the back of the head; down looks toward camera.
+    const hy=y-44+bob;
+    if(facing==='up'){
+      ctx.fillStyle='#211d1c';ctx.fillRect(x-13,hy-18,26,20);ctx.fillRect(x-16,hy-11,6,14);ctx.fillRect(x+10,hy-11,6,14);
+      ctx.fillStyle='#33251f';ctx.fillRect(x-10,hy-15,20,15);ctx.fillStyle='#181719';ctx.fillRect(x-14,hy-20,28,8);ctx.fillRect(x-8,hy-25,18,7);
+      ctx.fillStyle='#5a3927';ctx.fillRect(x-10,hy-9,20,7);
+      ctx.fillStyle='#10161e';ctx.fillRect(x-9,hy+1,18,4);
+    }else if(facing==='left'||facing==='right'){
+      ctx.save();if(facing==='left'){ctx.translate(x*2,0);ctx.scale(-1,1);}
+      ctx.fillStyle='#211c1c';ctx.fillRect(x-11,hy-17,22,21);
+      ctx.fillStyle='#c68e68';ctx.fillRect(x-8,hy-15,16,16);ctx.fillRect(x+7,hy-8,5,6);
+      ctx.fillStyle='#221d1d';ctx.fillRect(x-12,hy-19,25,7);ctx.fillRect(x-7,hy-24,18,7);ctx.fillRect(x+7,hy-15,7,8);
+      // Side glasses, eye and nose give the profile an actual direction.
+      ctx.fillStyle='#111923';ctx.fillRect(x+2,hy-10,10,7);ctx.fillStyle='#d8c69c';ctx.fillRect(x+3,hy-9,7,5);ctx.fillStyle='#171b21';ctx.fillRect(x+6,hy-8,3,3);
+      ctx.fillStyle='#1a2028';ctx.fillRect(x+10,hy-3,6,3);
+      ctx.restore();
+    }else{
+      // Facing down toward the camera, with a warm face and visible pixel glasses.
+      ctx.fillStyle='#201a1a';ctx.fillRect(x-13,hy-17,26,22);ctx.fillRect(x-16,hy-11,5,13);ctx.fillRect(x+11,hy-11,5,13);
+      ctx.fillStyle='#c9906c';ctx.fillRect(x-10,hy-15,20,18);ctx.fillRect(x-13,hy-8,4,6);ctx.fillRect(x+9,hy-8,4,6);
+      ctx.fillStyle='#1d1a1b';ctx.fillRect(x-14,hy-20,28,8);ctx.fillRect(x-9,hy-25,20,8);ctx.fillRect(x-15,hy-14,6,8);
+      ctx.fillStyle='#3a2a24';ctx.fillRect(x-8,hy-18,16,4);
+      // Glass frames and temples are intentionally chunky, visible pixel blocks.
+      ctx.fillStyle='#1a2028';ctx.fillRect(x-10,hy-8,8,7);ctx.fillRect(x+2,hy-8,8,7);ctx.fillRect(x-2,hy-6,4,2);ctx.fillRect(x-14,hy-6,4,2);ctx.fillRect(x+10,hy-6,4,2);
+      ctx.fillStyle='#a4c0c0';ctx.fillRect(x-8,hy-6,4,3);ctx.fillRect(x+4,hy-6,4,3);
+      ctx.fillStyle='#35241e';ctx.fillRect(x-3,hy+1,6,2);
+    }
+    // Item held in the near hand, with a tiny shadow and item-specific pixel shape.
+    if(state.handItem){
+      const side=facing==='left'?-1:1;
+      const hx=x+side*22,hy2=y-19+bob+(moving?armSwing:0);
+      ctx.fillStyle='#b98a60';ctx.fillRect(hx-3,hy2-1,7,6);
+      ctx.fillStyle=state.handItem.color||'#c6a36b';ctx.fillRect(hx-6,hy2-9,12,8);
+      if(state.handItem.kind==='circuit'){ctx.fillStyle='#e0c57a';ctx.fillRect(hx-3,hy2-7,2,2);ctx.fillRect(hx+2,hy2-3,2,2);}
+      else if(state.handItem.kind==='servo'){ctx.fillStyle='#e0d8c3';ctx.fillRect(hx-3,hy2-7,6,4);ctx.fillStyle='#5c6062';ctx.fillRect(hx-2,hy2-3,4,3);}
+      else if(state.handItem.kind==='robot'){ctx.fillStyle='#d6dddf';ctx.fillRect(hx-2,hy2-7,4,5);ctx.fillStyle='#a14a42';ctx.fillRect(hx-1,hy2-5,2,2);}
+      else{ctx.fillStyle='#f0d18b';ctx.fillRect(hx-2,hy2-7,4,5);}
     }
   }
+
+  function drawFogTop(time,left,top,right,bottom){
+    const clouds=[
+      {x:7,y:8.8,w:8.5,h:2.1,s:.56,p:.2,a:.21},{x:18,y:16.4,w:9.0,h:2.2,s:-.42,p:1.7,a:.23},
+      {x:33,y:27.3,w:10.0,h:2.3,s:.38,p:3.3,a:.22},{x:43,y:8.2,w:7.5,h:2.0,s:-.34,p:5.1,a:.20},
+      {x:24,y:35.8,w:12.0,h:2.5,s:.27,p:2.6,a:.18},{x:25,y:21.2,w:7.0,h:1.8,s:-.22,p:4.2,a:.24}
+    ];
+    for(const c of clouds){
+      const drift=state.reducedMotion?0:Math.sin(time*.00011+c.p)*38+c.s*time*.018;
+      const cx=Math.round(c.x*TOP_TILE_W+drift),cy=Math.round(c.y*TOP_TILE_H+Math.sin(time*.00018+c.p)*18);
+      ctx.save();ctx.globalAlpha=c.a;
+      // Blocky layered fog banks roll over the grass like low charcoal clouds.
+      ctx.fillStyle='#a8b8ad';
+      for(let i=0;i<11;i++){
+        const bx=cx+(i-5)*26+Math.sin(time*.0003+i+c.p)*9;
+        const by=cy+Math.sin(i*1.4+c.p+time*.00012)*10;
+        ctx.fillRect(bx,by,54,16);ctx.fillRect(bx+8,by-10,32,12);ctx.fillRect(bx+18,by+13,38,9);
+      }
+      ctx.fillStyle='#d4ddd2';ctx.globalAlpha=c.a*.42;
+      for(let i=0;i<6;i++)ctx.fillRect(cx+(i-3)*37,cy+Math.sin(time*.0002+i)*8,30,7);
+      ctx.restore();
+    }
+  }
+  function drawFogForeground(time,left,top,right,bottom){
+    const banks=[{x:12,y:23,w:5.5,p:1.2},{x:29,y:12,w:6.5,p:3.7},{x:39,y:31,w:5.2,p:5.4}];
+    ctx.save();ctx.globalAlpha=.16;ctx.fillStyle='#c1c9c1';
+    for(const b of banks){
+      const x=b.x*TOP_TILE_W+(state.reducedMotion?0:Math.sin(time*.00016+b.p)*70);
+      const y=b.y*TOP_TILE_H+(state.reducedMotion?0:Math.cos(time*.0002+b.p)*20);
+      for(let i=0;i<9;i++){const xx=x+(i-4)*24,yy=y+Math.sin(i+b.p+time*.00025)*9;ctx.fillRect(xx,yy,40,10);ctx.fillRect(xx+8,yy-6,25,8);}
+    }
+    ctx.restore();
+  }
+  function drawVignette(w,h){
+    const g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.18,w/2,h/2,Math.max(w,h)*.72);
+    g.addColorStop(0,'rgba(4,8,10,0)');g.addColorStop(.62,'rgba(4,8,10,.10)');g.addColorStop(1,'rgba(3,7,10,.58)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  }
+
   function drawAltarArrow(){
     if(state.found.size!==4)return;
     const rect=canvas.getBoundingClientRect();
@@ -856,7 +1131,7 @@
   function drawTopDownScene(time=0){
     if(!ctx||!canvas||!resizeCanvas())return;
     const w=state.width,h=state.height,dpr=state.dpr;
-    const zoom=w>=950?1:clamp(Math.min(w/1160,h/760),.68,.88);
+    const zoom=w<650?.98:clamp(Math.min(w/880,h/560),1.18,1.58);
     const cam=topPoint(state.player.x,state.player.y);
     const offsetX=Math.round((w/2-cam.x*zoom)*dpr)/dpr,offsetY=Math.round((h/2-cam.y*zoom)*dpr)/dpr;
     state.camera={offsetX,offsetY,zoom};
@@ -872,12 +1147,21 @@
     trees.forEach(t=>objects.push({depth:t.y,draw:()=>drawTopTree(t,time)}));
     cottages.forEach(c=>objects.push({depth:c.y+c.d/2,draw:()=>drawTopHouse(c,true)}));
     houses.forEach(house=>objects.push({depth:house.y+house.d/2,draw:()=>drawTopHouse(house,false)}));
+    objects.push({depth:park.y+1.8,draw:()=>drawPark(time)});
+    objects.push({depth:workbench.y,draw:()=>drawWorkbench(time)});
+    objects.push({depth:37.0,draw:()=>drawRecordsFence()});
+    horses.forEach(h=>objects.push({depth:12.75,draw:()=>drawHorse(h,time)}));
+    parkVisitors.forEach(n=>objects.push({depth:n.y+Math.sin(time*.00035+n.phase)*.35,draw:()=>drawParkVisitor(n,time)}));
+    worldItems.forEach(item=>objects.push({depth:item.y,draw:()=>drawWorldItem(item)}));
     lanterns.forEach(l=>objects.push({depth:l.y,draw:()=>drawTopLantern(l,time)}));
     decor.forEach(d=>objects.push({depth:d.y,draw:()=>drawTopDecor(d,time)}));
     objects.push({depth:altar.y,draw:()=>drawTopAltar(time)});
     objects.push({depth:state.player.y,draw:()=>drawTuxedoPlayer(time)});
     objects.sort((a,b)=>a.depth-b.depth).forEach(o=>o.draw());
+    drawStableSignAndHay();
+    drawFogForeground(time,left,top,right,bottom);
     ctx.setTransform(dpr,0,0,dpr,0,0);
+    drawVignette(w,h);
     drawAltarArrow();
     updatePrompt();
   }
@@ -930,6 +1214,9 @@
       const d=distance(state.player,house.anchor);
       if(d<1.35 && d<bestD){best={type:"house",item:house};bestD=d;}
     }
+    if(!state.handItem){
+      for(const item of worldItems){const d=distance(state.player,item);if(d<.88&&d<bestD){best={type:"item",item};bestD=d;}}
+    }
     const altarD=distance(state.player,altar);
     if(altarD<1.55 && altarD<bestD){best={type:"altar",item:altar};bestD=altarD;}
     return best;
@@ -950,13 +1237,18 @@
   }
 
   function updatePrompt() {
+    if(!displayOverlay.classList.contains("hidden")||!pauseOverlay.classList.contains("hidden")||!settingsOverlay.classList.contains("hidden")){
+      prompt.classList.add("hidden");return;
+    }
     let target=null;
     if(state.scene==="overworld") target=nearestOverworldTarget();
     else target=nearestRoomTarget();
+    if(state.handItem&&state.scene==="overworld"&&!target){promptText.textContent=`HOLDING ${state.handItem.name} · Q TO DROP`;prompt.classList.remove("hidden");return;}
     const visible=!!target && state.gameRunning && displayOverlay.classList.contains("hidden") && pauseOverlay.classList.contains("hidden") && settingsOverlay.classList.contains("hidden");
     prompt.classList.toggle("hidden",!visible);
     if(!visible) return;
     if(target.type==="house") promptText.textContent=`ENTER ${target.item.title}`;
+    else if(target.type==="item") promptText.textContent=`PICK UP ${target.item.name}`;
     else if(target.type==="altar") promptText.textContent=state.found.size===4?"RESTORE THE CREST · E / CLICK":"EXAMINE THE ALTAR";
     else if(target.type==="display") promptText.textContent=`INSPECT ${target.item.title}`;
     else promptText.textContent="EXIT TO THE COURTYARD";
@@ -965,7 +1257,7 @@
   function enterRoom(house) {
     state.scene="interior";
     state.activeRoom=house.room;
-    state.player={x:7,y:9.5,facing:"up",moving:false,walkTime:0};
+    state.player={x:7,y:9.5,facing:"down",moving:false,walkTime:0};
     addRune(house.room);
     setSceneLabels();
     drawScene(performance.now());
@@ -975,7 +1267,7 @@
     const house=houses.find(h=>h.room===state.activeRoom);
     state.scene="overworld";
     state.activeRoom=null;
-    state.player={x:house?.anchor.x ?? 13,y:house?.anchor.y ?? 14.0,facing:"right",moving:false,walkTime:0};
+    state.player={x:house?.anchor.x ?? 25,y:house?.anchor.y ?? 26.2,facing:"down",moving:false,walkTime:0};
     setSceneLabels();
     drawScene(performance.now());
   }
@@ -1044,6 +1336,10 @@
       const target=nearestOverworldTarget();
       if(!target) return;
       if(target.type==="house") enterRoom(target.item);
+      else if(target.type==="item"){
+        const index=worldItems.findIndex(x=>x.id===target.item.id);
+        if(index>=0){state.handItem=worldItems.splice(index,1)[0];promptText.textContent=`HOLDING ${state.handItem.name} · Q TO DROP`;}
+      }
       else inspectAltar();
     } else {
       const target=nearestRoomTarget();
@@ -1055,11 +1351,45 @@
 
   function isBlocked(next) {
     if(state.scene==="overworld"){
+      const radius=.28;
       if(next.x<.55||next.y<.55||next.x>WORLD_W-.55||next.y>WORLD_H-.55)return true;
-      for(const house of houses){if(Math.abs(next.x-house.x)<house.w/2+.18&&next.y>house.y-house.d/2-.1&&next.y<house.y+house.d/2+.25)return true;}
-      for(const cottage of cottages){if(Math.abs(next.x-cottage.x)<cottage.w/2+.12&&Math.abs(next.y-cottage.y)<cottage.d/2+.2)return true;}
-      if(distance(next,altar)<.72)return true;
-      for(const tree of trees){if(Math.hypot(next.x-tree.x,next.y-tree.y)<.62)return true;}
+      const hitsRect=(cx,cy,hw,hh,pad=radius)=>Math.abs(next.x-cx)<hw+pad&&Math.abs(next.y-cy)<hh+pad;
+      for(const house of houses){
+        // Keep the front doorway clear while the rest of the footprint remains solid.
+        const inBody=hitsRect(house.x,house.y,house.w/2-.08,house.d/2-.1);
+        const atDoor=Math.abs(next.x-house.anchor.x)<.58&&next.y>house.anchor.y-.05&&next.y<house.anchor.y+.55;
+        if(inBody&&!atDoor)return true;
+      }
+      for(const cottage of cottages){if(hitsRect(cottage.x,cottage.y,cottage.w/2-.12,cottage.d/2-.12))return true;}
+      if(distance(next,altar)<.96)return true;
+      for(const tree of trees){if(Math.hypot(next.x-tree.x,next.y-tree.y)<.67)return true;}
+      // Benches, the well, barrels, rocks, the workbench, and the horses are solid world props.
+      for(const d of decor){
+        if(d.kind==="well"&&Math.hypot(next.x-d.x,next.y-d.y)<.62)return true;
+        if(d.kind==="bench"&&hitsRect(d.x,d.y,.48,.18))return true;
+        if(d.kind==="barrels"&&hitsRect(d.x,d.y,.42,.28))return true;
+        if(d.kind==="rock"&&Math.hypot(next.x-d.x,next.y-d.y)<.42)return true;
+        if(d.kind==="bush"&&Math.hypot(next.x-d.x,next.y-d.y)<.46)return true;
+        if(d.kind==="sign"&&hitsRect(d.x,d.y,.18,.3))return true;
+      }
+      if(hitsRect(workbench.x,workbench.y,.68,.32))return true;
+      if(Math.hypot(next.x-6.6,next.y-11.9)<.24)return true; // Stable signpost
+      if(Math.hypot(next.x-7.3,next.y-11.8)<.4)return true; // Hay bale
+      for(const horse of horses){if(Math.hypot(next.x-horse.x,next.y-horse.y)<.62)return true;}
+      for(const lantern of lanterns){if(Math.hypot(next.x-lantern.x,next.y-lantern.y)<.2)return true;}
+      // Park furniture and the wandering villagers have their own small collision footprints.
+      if(hitsRect(park.x-.94,park.y+.64,.42,.18)||hitsRect(park.x+.94,park.y+.64,.42,.18))return true;
+      for(const visitor of parkVisitors){
+        let vx=visitor.x,vy=visitor.y;
+        if(visitor.kind==="walker"){vx+=Math.sin(state.now*.00028+visitor.phase)*.65;vy+=Math.cos(state.now*.00022+visitor.phase)*.35;}
+        if(Math.hypot(next.x-vx,next.y-vy)<.25)return true;
+      }
+      // Perimeter fence around the civic archive, with a gate in the south side.
+      const fx=40,fy=36.9,hw=4.0,hh=2.7;
+      if(Math.abs(next.x-(fx-hw))<.22&&Math.abs(next.y-fy)<hh)return true;
+      if(Math.abs(next.x-(fx+hw))<.22&&Math.abs(next.y-fy)<hh)return true;
+      if(Math.abs(next.y-(fy-hh))<.22&&Math.abs(next.x-fx)<hw)return true;
+      if(Math.abs(next.y-(fy+hh))<.22&&Math.abs(next.x-fx)>.72&&Math.abs(next.x-fx)<hw)return true;
       return false;
     }
     const w=14,h=12;
@@ -1070,11 +1400,12 @@
   }
 
   function update(dt) {
+    state.altarLift += (state.found.size*7-state.altarLift)*Math.min(1,dt*1.35);
     const k=state.keys;
     let dx=0,dy=0;
     if(state.scene==="overworld"){
-      if(k.ArrowUp||k.w||k.W)dy-=1;
-      if(k.ArrowDown||k.s||k.S)dy+=1;
+      if(k.ArrowUp||k.w||k.W){dy-=1;state.player.facing="up";}
+      if(k.ArrowDown||k.s||k.S){dy+=1;state.player.facing="down";}
       if(k.ArrowLeft||k.a||k.A){dx-=1;state.player.facing="left";}
       if(k.ArrowRight||k.d||k.D){dx+=1;state.player.facing="right";}
       const moving=dx!==0||dy!==0;state.player.moving=moving;
@@ -1125,6 +1456,9 @@
       if(state.screen==="world-screen"){openPause();return;}
       if(state.screen==="overview-screen"){returnToGame();return;}
       if(state.screen==="title-screen"){openPortfolio("about");return;}
+    }
+    if((key==="q"||key==="Q")&&state.gameRunning&&state.handItem&&state.scene==="overworld"){
+      event.preventDefault();state.handItem.x=state.player.x+.55;state.handItem.y=state.player.y+.15;worldItems.push(state.handItem);state.handItem=null;return;
     }
     if((key==="e"||key==="E"||key==="Enter")&&state.screen==="title-screen"&&key==="Enter"){beginGame();return;}
     if((key==="e"||key==="E")&&state.gameRunning&&displayOverlay.classList.contains("hidden")&&pauseOverlay.classList.contains("hidden")&&settingsOverlay.classList.contains("hidden")){event.preventDefault();interact();return;}
