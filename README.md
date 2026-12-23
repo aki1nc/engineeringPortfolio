@@ -22,12 +22,12 @@ Then visit `http://localhost:5500`.
 
 ## What is in this version
 
-- Larger 50 by 42 tile village with a zoomed-in camera that follows the player
+- Expanded 84 by 70 tile village with a close-follow camera that reveals only the nearby district
 - Pixel-art tuxedo character with glasses, front/back/side facing, arm sway, idle bob, and walking motion
-- Randomized grass and tree sway, moving layered fog, and a dark vignette
-- Stable-style Workshop exterior with two animated horses, outdoor workbench, small electronics, and pickup/drop interactions
-- Roman basilica-inspired Guild Hall, larger Library with reading park and wandering NPCs, and fenced Hall of Records
-- Solid collision for building footprints, trees, horses, workbench, lanterns, benches, barrels, rocks, bushes, signs, and fence sections
+- Randomized grass and tree sway, layered fog rendered both behind and in front of actors, charcoal night lighting, and pixelated lantern glow pools
+- Separate maker's work shed and horse stable, two idling horses, a tool-covered outdoor workbench, scattered stones, small electronics, and pickup/drop interactions
+- Roman basilica-inspired Guild Hall, oversized Library with an integrated reading garden, full-size interactive villagers, and a centered, aligned Hall of Records courtyard gate
+- Collision aligned with building footprints and same-size doorways, stable walls, trees, horses, workbench, lanterns, park hedges, benches, villagers, rocks, bushes, signs, and the Hall of Records fence
 - Four-rune checklist. Undiscovered runes show `???`; discovered runes are saved in local storage
 - Shield relic that slides farther out of the altar stone as runes are recovered, plus an on-screen altar direction arrow and restored AP crest
 - Pixel fonts (`Press Start 2P` and `Pixelify Sans`) loaded from Google Fonts. An internet connection is needed to fetch them; local monospace fallbacks remain available.

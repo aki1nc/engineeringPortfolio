@@ -16,8 +16,8 @@
   const TILE_H = 32;
   const TOP_TILE_W = 64;
   const TOP_TILE_H = 44;
-  const WORLD_W = 50;
-  const WORLD_H = 42;
+  const WORLD_W = 84;
+  const WORLD_H = 70;
 
   const state = {
     screen: "title-screen",
@@ -30,7 +30,7 @@
     height: 0,
     dpr: 1,
     zoom: 1,
-    player: { x: 25, y: 26.2, facing: "down", moving: false, walkTime: 0 },
+    player: { x: 42, y: 42, facing: "down", moving: false, walkTime: 0 },
     keys: Object.create(null),
     found: new Set(JSON.parse(localStorage.getItem("rune-fragments") || "[]")),
     altarLift: 0,
@@ -39,42 +39,44 @@
     popupRemaining: AUTO_CLOSE_MS,
     popupStarted: 0,
     reducedMotion: localStorage.getItem("reduced-motion") === "true",
-    now: 0
+    now: 0,
+    speechBubble: null
   };
   state.altarLift = state.found.size * 7;
 
   const houses = [
-    { id: "workshop", title: "THE WORKSHOP", x: 10, y: 10.2, w: 4.6, d: 3.6, wall: "#79634c", roof: "#392e2a", trim: "#b99b66", room: "workshop", style: "stable", anchor: { x: 10, y: 12.55 } },
-    { id: "library", title: "THE LIBRARY", x: 40, y: 10.2, w: 5.6, d: 4.0, wall: "#77766c", roof: "#303d40", trim: "#b8a47b", room: "library", style: "library", anchor: { x: 40, y: 12.85 } },
-    { id: "guild", title: "THE GUILD HALL", x: 10, y: 32.5, w: 5.4, d: 4.4, wall: "#68665d", roof: "#343538", trim: "#a99a7a", room: "guild", style: "guild", anchor: { x: 10, y: 35.35 } },
-    { id: "records", title: "HALL OF RECORDS", x: 40, y: 32.5, w: 5.1, d: 4.1, wall: "#88816e", roof: "#3e4140", trim: "#c4b184", room: "records", style: "records", anchor: { x: 40, y: 35.25 } }
+    { id: "workshop", title: "THE WORKSHOP", x: 17, y: 16.5, w: 8.6, d: 5.6, wall: "#62513f", roof: "#292a27", trim: "#c09a61", room: "workshop", style: "workshop", anchor: { x: 17, y: 20.25 } },
+    { id: "library", title: "THE LIBRARY", x: 67, y: 16.5, w: 12.2, d: 8.0, wall: "#77766c", roof: "#293437", trim: "#b8a47b", room: "library", style: "library", anchor: { x: 67, y: 21.45 } },
+    { id: "guild", title: "THE GUILD HALL", x: 17, y: 54.5, w: 11.5, d: 7.5, wall: "#68665d", roof: "#292c30", trim: "#a99a7a", room: "guild", style: "guild", anchor: { x: 17, y: 59.2 } },
+    { id: "records", title: "HALL OF RECORDS", x: 67, y: 54.5, w: 11.5, d: 7.5, wall: "#88816e", roof: "#333735", trim: "#c4b184", room: "records", style: "records", anchor: { x: 67, y: 59.2 } }
   ];
 
-  const altar = { id: "altar", title: "THE OLD ALTAR", x: 25, y: 21.2 };
+  const altar = { id: "altar", title: "THE OLD ALTAR", x: 42, y: 35 };
 
   const cottages = [
-    {x:4.2,y:5.2,w:2.7,d:2.0,roof:'#40332e',wall:'#776650',trim:'#a88b5b',label:'THE INN'},
-    {x:45.8,y:5.2,w:2.7,d:2.0,roof:'#34413b',wall:'#727b68',trim:'#a89a70',label:'COTTAGE'},
-    {x:4.2,y:38.2,w:2.7,d:2.0,roof:'#413632',wall:'#82725b',trim:'#b79a65',label:'STABLE'},
-    {x:45.8,y:38.2,w:2.7,d:2.0,roof:'#343d38',wall:'#78806f',trim:'#b09b70',label:'WOODSHED'}
+    {x:7,y:7,w:3.8,d:2.8,roof:'#342d2b',wall:'#776650',trim:'#a88b5b',label:'THE INN'},
+    {x:77,y:7,w:3.8,d:2.8,roof:'#2d3938',wall:'#727b68',trim:'#a89a70',label:'COTTAGE'},
+    {x:7,y:64,w:3.8,d:2.8,roof:'#3b302d',wall:'#82725b',trim:'#b79a65',label:'FARMWORK'},
+    {x:77,y:64,w:3.8,d:2.8,roof:'#2e3834',wall:'#78806f',trim:'#b09b70',label:'WOODSHED'}
   ];
 
-  const grassClumps = Array.from({length:430},(_,i)=>{
-    const x=1.1+((i*73)%474)/10;
-    const y=1.1+((i*117)%394)/10;
+  const grassClumps = Array.from({length:1650},(_,i)=>{
+    const x=1.1+((i*173)%((WORLD_W-2)*100))/100;
+    const y=1.1+((i*293)%((WORLD_H-2)*100))/100;
     return {x,y,phase:i*2.371,size:0.55+((i*17)%7)/10};
   });
 
   const pathSegments = [
-    {a:[25,21.2],b:[25,10.0],width:.95},
-    {a:[25,10.0],b:[10,12.55],width:.78},{a:[25,10.0],b:[40,12.85],width:.78},
-    {a:[25,21.2],b:[25,32.0],width:1.0},
-    {a:[25,32.0],b:[10,35.35],width:.82},{a:[25,32.0],b:[40,35.25],width:.82},
-    {a:[10,12.55],b:[10,35.35],width:.46},{a:[40,12.85],b:[40,35.25],width:.46},
-    {a:[10,12.55],b:[4.2,5.2],width:.42},{a:[40,12.85],b:[45.8,5.2],width:.42},
-    {a:[10,35.35],b:[4.2,38.2],width:.42},{a:[40,35.25],b:[45.8,38.2],width:.42},
-    {a:[25,10],b:[18,5.2],width:.44},{a:[25,10],b:[32,5.2],width:.44},
-    {a:[25,32],b:[18,38],width:.44},{a:[25,32],b:[32,38],width:.44}
+    {a:[42,42],b:[42,35],width:1.25},
+    {a:[42,35],b:[42,30],width:1.22},
+    {a:[42,30],b:[30,25],width:1.18}, {a:[30,25],b:[17,21.2],width:1.12},
+    {a:[42,30],b:[55,25],width:1.18}, {a:[55,25],b:[67,22.4],width:1.12},
+    {a:[42,42],b:[42,49],width:1.25},
+    {a:[42,49],b:[30,55],width:1.18}, {a:[30,55],b:[17,59.2],width:1.12},
+    {a:[42,49],b:[50,62],width:1.18}, {a:[50,62],b:[64,66.2],width:1.12}, {a:[64,66.2],b:[67,60.9],width:1.05},
+    {a:[67,22.4],b:[64.5,26],width:1.00}, {a:[64.5,26],b:[66,30],width:1.00},
+    {a:[21,20.5],b:[28,20.5],width:.82}, {a:[17,21.2],b:[12.5,21.6],width:.76},
+    {a:[42,35],b:[35,37],width:.9}, {a:[42,35],b:[49,37],width:.9}
   ];
 
   // Dense woodland around the village edge and a protective ring around the altar.
@@ -85,7 +87,11 @@
       if(x<1.0||y<1.0||x>WORLD_W-1||y>WORLD_H-1)return;
       if(houses.some(h=>Math.abs(x-h.x)<h.w/2+1.1&&Math.abs(y-h.y)<h.d/2+1.1))return;
       if(cottages.some(c=>Math.abs(x-c.x)<c.w/2+.7&&Math.abs(y-c.y)<c.d/2+.7))return;
-      if(Math.hypot(x-altar.x,y-altar.y)<4.9)return;
+      if(Math.hypot(x-altar.x,y-altar.y)<5.6)return;
+      if(Math.abs(x-28.2)<4.8&&Math.abs(y-16.8)<3.8)return; // clear stable footprint
+      if(Math.abs(x-73)<8.2&&Math.abs(y-30)<6.2)return; // clear integrated reading garden
+      if(Math.abs(x-67)<8.5&&Math.abs(y-54.5)<7.3)return; // clear the entire archive courtyard
+      if(x>8.5&&x<22&&y>20.5&&y<26.2)return; // open maker's testing yard
       if(isTopPath(x,y))return;
       if(out.some(t=>Math.hypot(t.x-x,t.y-y)<1.15))return;
       out.push({x,y,variant:v,phase,sway:0});
@@ -93,7 +99,7 @@
     let idx=0;
     for(let x=1.0;x<WORLD_W;x+=1.75){add(x,1.0,idx%3,idx*1.73);add(x,WORLD_H-1.0,(idx+1)%3,idx*2.11);idx++;}
     for(let y=2.0;y<WORLD_H-1;y+=1.8){add(1.0,y,idx%3,idx*1.73);add(WORLD_W-1.0,y,(idx+1)%3,idx*2.11);idx++;}
-    for(let i=0;i<190;i++){
+    for(let i=0;i<360;i++){
       const x=1.4+hashNoise(i,2,5)*(WORLD_W-2.8);
       const y=1.4+hashNoise(i,9,7)*(WORLD_H-2.8);
       add(x,y,i%3,i*2.13);
@@ -109,36 +115,44 @@
   })();
 
   const lanterns = [
-    {x:17.4,y:13.5},{x:32.6,y:13.5},{x:17.3,y:29.2},{x:32.7,y:29.2},
-    {x:8.0,y:15.5},{x:42.0,y:15.5},{x:8.0,y:31.0},{x:42.0,y:31.0},
-    {x:24.0,y:15.2},{x:26.0,y:15.2},{x:24.0,y:27.5},{x:26.0,y:27.5},
-    {x:15.5,y:7.2},{x:34.5,y:7.2},{x:15.5,y:37.0},{x:34.5,y:37.0}
+    {x:31,y:31},{x:53,y:31},{x:42,y:27},{x:42,y:50},
+    {x:26,y:27},{x:58,y:27},{x:26,y:53},{x:58,y:53},
+    {x:17,y:25},{x:67,y:26},{x:17,y:51},{x:67,y:52},
+    {x:30,y:61},{x:54,y:61},{x:74,y:24},{x:77,y:36},
+    {x:34,y:39},{x:50,y:39},{x:34,y:46},{x:50,y:46}
   ];
 
   const decor = [
-    {x:5.9,y:13.4,kind:"sign",label:"BUILDS"},{x:43.9,y:14.0,kind:"sign",label:"BOOKS"},
-    {x:5.8,y:35.8,kind:"sign",label:"GUILD"},{x:44.2,y:35.8,kind:"sign",label:"RECORDS"},
-    {x:21.0,y:18.3,kind:"rock"},{x:29.0,y:24.3,kind:"rock"},{x:20.5,y:25.0,kind:"rock"},
-    {x:16.2,y:20.0,kind:"bush"},{x:33.8,y:22.4,kind:"bush"},{x:15.2,y:25.0,kind:"bush"},{x:34.2,y:18.5,kind:"bush"},
-    {x:22.8,y:14.3,kind:"flowers",phase:1.2},{x:27.2,y:28.3,kind:"flowers",phase:2.8},
-    {x:19.3,y:20.5,kind:"well"},{x:30.2,y:23.8,kind:"bench"},{x:7.2,y:14.6,kind:"barrels"},{x:43.0,y:15.1,kind:"barrels"},
-    {x:11.8,y:14.0,kind:"bench"},{x:37.2,y:15.5,kind:"bench"}
+    {x:10.5,y:23.2,kind:"sign",label:"WORKSHOP"},{x:73.5,y:22.5,kind:"sign",label:"LIBRARY"},
+    {x:10.5,y:61.3,kind:"sign",label:"GUILD"},{x:73.5,y:61.3,kind:"sign",label:"RECORDS"},
+    {x:38.0,y:33.0,kind:"rock"},{x:46.0,y:37.3,kind:"rock"},{x:38.0,y:38.0,kind:"rock"},
+    {x:32.5,y:35.5,kind:"bush"},{x:51.0,y:36.5,kind:"bush"},{x:35.0,y:40.0,kind:"bush"},{x:49.0,y:32.0,kind:"bush"},
+    {x:39.0,y:29.0,kind:"flowers",phase:1.2},{x:45.0,y:41.5,kind:"flowers",phase:2.8},
+    {x:34.0,y:42.0,kind:"well"},{x:51.0,y:43.5,kind:"bench"},{x:8.0,y:24.5,kind:"barrels"},{x:72.5,y:23.0,kind:"barrels"},
+    {x:12.0,y:22.5,kind:"rock"},{x:20.0,y:23.2,kind:"rock"},{x:14.0,y:24.1,kind:"rock"},
+    {x:18.8,y:22.9,kind:"flowers",phase:3.4},{x:15.3,y:22.4,kind:"flowers",phase:4.4}
   ];
 
+  const stable = {x:28.2,y:16.8,w:7.6,d:5.4};
   const horses = [
-    {x:8.6,y:10.0,phase:0.4,lookAt:0},{x:10.7,y:10.1,phase:2.3,lookAt:0}
+    {x:26.7,y:16.6,phase:0.4,lookAt:0},{x:29.4,y:16.6,phase:2.3,lookAt:0}
   ];
   const worldItems = [
-    {id:"servo",x:13.1,y:13.3,name:"MICRO SERVO",kind:"servo",color:"#c6a36b"},
-    {id:"circuit",x:14.1,y:13.6,name:"CONTROL BOARD",kind:"circuit",color:"#719c80"},
-    {id:"rover",x:13.2,y:14.5,name:"TINY ROBOT",kind:"robot",color:"#8e9db4"},
-    {id:"gear",x:14.5,y:14.4,name:"BRASS GEAR",kind:"gear",color:"#c59a55"}
+    {id:"servo",x:9.3,y:22.7,name:"MICRO SERVO",kind:"servo",color:"#c6a36b"},
+    {id:"circuit",x:10.8,y:24.0,name:"CONTROL BOARD",kind:"circuit",color:"#719c80"},
+    {id:"rover",x:13.5,y:23.5,name:"TINY ROBOT",kind:"robot",color:"#8e9db4"},
+    {id:"gear",x:14.3,y:22.6,name:"BRASS GEAR",kind:"gear",color:"#c59a55"},
+    {id:"sensor",x:11.7,y:25.0,name:"DISTANCE SENSOR",kind:"sensor",color:"#8ba7a4"}
   ];
-  const workbench = {x:12.1,y:13.35};
-  const park = {x:34.1,y:12.7,w:6.0,h:5.0};
+  const workbench = {x:11.1,y:21.8};
+  const park = {x:73,y:30,w:14,h:10,gate:1.65};
   const parkVisitors = [
-    {x:33.0,y:12.8,phase:.3,kind:"walker"},{x:34.8,y:14.7,phase:2.2,kind:"reader"},{x:36.1,y:12.2,phase:4.1,kind:"walker"}
+    {id:"gardener",x:70.3,y:28.4,baseX:70.3,baseY:28.4,phase:.3,kind:"walker",coat:"#596c5b",skin:"#c58c68",hair:"#332b25",line:"Have you heard of Aniket Patil? They say he can turn sketches into machines."},
+    {id:"reader",x:73.4,y:32.0,baseX:73.4,baseY:32.0,phase:2.2,kind:"reader",coat:"#6b5360",skin:"#d0a078",hair:"#42352c",line:"Aniket built a tiny robot arm. That's pretty cool."},
+    {id:"walker-east",x:76.1,y:28.2,baseX:76.1,baseY:28.2,phase:4.1,kind:"walker",coat:"#465b70",skin:"#b98160",hair:"#211f20",line:"The village says Aniket never gives up on a design."},
+    {id:"reader-south",x:75.4,y:33.0,baseX:75.4,baseY:33.0,phase:5.3,kind:"reader",coat:"#6f6748",skin:"#d1a27e",hair:"#6b4c36",line:"Good things happen when curiosity meets patience."}
   ];
+  const recordsEnclosure = {x:67,y:54.5,halfW:7.4,halfH:6.35,gate:1.45};
 
   const rooms = {
     workshop: {
@@ -253,7 +267,7 @@
     switchScreen("world-screen");
     state.scene = "overworld";
     state.activeRoom = null;
-    state.player = { x:25, y:26.2, facing:"down", moving:false, walkTime:0 };
+    state.player = { x:42, y:42, facing:"down", moving:false, walkTime:0 };
     state.gameRunning = true;
     state.keys = Object.create(null);
     setSceneLabels();
@@ -651,8 +665,8 @@
       return;
     }
     const path=isTopPath(tx+.5,ty+.5);
-    const grass=['#263f35','#2b493a','#294336','#304b3b','#263e34','#314a3b'];
-    const stone=['#686b60','#777568','#62665c','#817b69','#6a6c60'];
+    const grass=['#172e2a','#1b342d','#1a302b','#20372e','#162c28','#1c342d'];
+    const stone=['#454d4d','#53574f','#424a49','#5c5a50','#474f4b'];
     ctx.fillStyle=path?stone[Math.floor(hashNoise(tx,ty,1)*stone.length)]:grass[Math.floor(hashNoise(tx,ty,1)*grass.length)];
     ctx.fillRect(x,y,TOP_TILE_W,TOP_TILE_H);
     // Tight, high-frequency pixel texture gives the ground the dense 16-bit look.
@@ -808,25 +822,26 @@
       ctx.fillStyle='#202725';ctx.fillRect(x-9,t+h-36,18,35);
       ctx.fillStyle='#c8b98e';ctx.fillRect(l+8,t+h-9,w-16,6);ctx.fillRect(l+16,t+h-3,w-32,5);
       ctx.fillStyle='#d5c7a4';ctx.fillRect(x-40,t+3,80,4);
-    }else if(style==="stable"){
-      // Stable/workshop: timber shed, wide awning, open stalls, and warm interior light.
-      ctx.fillStyle='#171b18';ctx.fillRect(l-8,t+2,w+16,h-9);
-      ctx.fillStyle='#4a3730';ctx.fillRect(l,t+7,w,h-20);
-      ctx.fillStyle='#65503d';ctx.fillRect(l+5,t+12,w-10,h-28);
-      ctx.fillStyle='#302522';ctx.fillRect(l+9,t+18,w-18,h-40);
-      ctx.fillStyle='#281f1d';ctx.fillRect(l+13,t+25,w-26,h-47);
-      ctx.fillStyle='#6f5841';ctx.fillRect(l-5,t+4,w+10,8);ctx.fillRect(l+3,t+12,5,h-24);ctx.fillRect(l+w-8,t+12,5,h-24);
-      for(let i=0;i<3;i++){
-        const bx=l+17+i*((w-34)/3);
-        ctx.fillStyle='#161b18';ctx.fillRect(bx,t+34,(w-46)/3,h-57);
-        ctx.fillStyle='#b58c5a';ctx.fillRect(bx,t+34,4,h-57);ctx.fillRect(bx+(w-46)/3-4,t+34,4,h-57);
-        ctx.fillStyle='#9d8057';ctx.fillRect(bx,t+34,(w-46)/3,5);
-      }
-      ctx.fillStyle='#40302a';ctx.fillRect(l-8,t-10,w+16,20);ctx.fillStyle=house.roof||'#392e2a';ctx.fillRect(l-4,t-16,w+8,12);ctx.fillRect(l+4,t-23,w-8,8);
-      for(let xx=l+8;xx<l+w-8;xx+=14){ctx.fillStyle='rgba(210,172,111,.27)';ctx.fillRect(xx,t-14,8,3);}
-      ctx.fillStyle='#b99b66';ctx.fillRect(l+9,t+h-15,w-18,5);ctx.fillRect(l+15,t+h-10,w-30,4);
-      ctx.fillStyle='#271f1c';ctx.fillRect(x-14,t+h-35,28,35);ctx.fillStyle='#90633d';ctx.fillRect(x-10,t+h-31,20,31);
-      ctx.fillStyle='#d6ad69';ctx.fillRect(x+4,t+h-18,3,3);
+    }else if(style==="workshop"){
+      // A broad timber-and-stone maker's shed with a visible open work bay.
+      ctx.fillStyle='#1a201e';ctx.fillRect(l-17,t+5,w+34,h-4);
+      ctx.fillStyle='#55483a';ctx.fillRect(l-8,t+12,w+16,h-18);
+      ctx.fillStyle='#786044';ctx.fillRect(l+4,t+19,w-8,h-28);
+      // Heavy roof overhang, layered shingles, and exposed cross-bracing.
+      ctx.fillStyle='#171e1c';ctx.fillRect(l-22,t-22,w+44,24);
+      ctx.fillStyle=house.roof||'#292a27';ctx.fillRect(l-17,t-28,w+34,20);
+      ctx.fillStyle='#51483b';ctx.fillRect(l-10,t-34,w+20,8);
+      for(let xx=l-12;xx<l+w+12;xx+=16){ctx.fillStyle=xx%2?'#76634a':'#4c4033';ctx.fillRect(xx,t-24,11,5);ctx.fillStyle='rgba(214,184,128,.20)';ctx.fillRect(xx+2,t-31,7,3);}
+      // Broad double doors and side tool windows.
+      ctx.fillStyle='#1c211f';ctx.fillRect(x-52,t+h-83,104,75);
+      ctx.fillStyle='#6d5237';ctx.fillRect(x-46,t+h-78,92,67);
+      ctx.fillStyle='#322a23';ctx.fillRect(x-3,t+h-77,6,65);
+      for(let xx of [x-36,x+29]){ctx.fillStyle='#241f1a';ctx.fillRect(xx-10,t+47,20,25);ctx.fillStyle='#d4aa62';ctx.fillRect(xx-7,t+50,14,19);ctx.fillStyle='#f0ca7b';ctx.fillRect(xx-3,t+53,6,13);}
+      ctx.fillStyle='#b9925c';ctx.fillRect(l+8,t+8,7,h-26);ctx.fillRect(l+w-15,t+8,7,h-26);
+      ctx.fillStyle='#d1b17b';ctx.fillRect(l+4,t+7,w-8,6);ctx.fillRect(l+4,t+h-14,w-8,6);
+      // Chiselled stone foundation and small roof vents.
+      for(let xx=l+10;xx<l+w-5;xx+=22){ctx.fillStyle='#393d36';ctx.fillRect(xx,t+h-7,17,4);ctx.fillStyle='#9a7950';ctx.fillRect(xx+4,t+h-9,5,2);}
+      ctx.fillStyle='#d5b978';ctx.fillRect(x-9,t-8,18,5);ctx.fillRect(x-5,t-15,10,7);
     }else{
       // Small village cottages have uneven timber beams and patched slate roofs.
       ctx.fillStyle='#292b25';ctx.fillRect(l-7,t+7,w+14,h-12);
@@ -837,8 +852,16 @@
       ctx.fillStyle='#211f1d';ctx.fillRect(x-12,t+h-34,24,34);ctx.fillStyle='#8a6541';ctx.fillRect(x-8,t+h-31,16,30);
       ctx.fillStyle='#b5a17a';ctx.fillRect(l+7,t+h-8,w-14,5);
     }
+    // All entrances share one generous, player-sized doorway and centered approach.
+    const doorW=86,doorH=94,doorY=t+h-doorH+2;
+    ctx.fillStyle='#141918';ctx.fillRect(x-doorW/2-5,doorY-4,doorW+10,doorH+5);
+    ctx.fillStyle='#76583c';ctx.fillRect(x-doorW/2,doorY,doorW,doorH);
+    ctx.fillStyle='#181e1b';ctx.fillRect(x-doorW/2+7,doorY+6,doorW-14,doorH-6);
+    ctx.fillStyle='#342b22';ctx.fillRect(x-3,doorY+8,6,doorH-8);
+    ctx.fillStyle='#d6b36f';ctx.fillRect(x+doorW/2-15,doorY+doorH*.53,4,5);
+    ctx.fillStyle='#b99b66';ctx.fillRect(x-doorW/2-5,doorY-4,doorW+10,5);
     // Aged stone steps and doorstep.
-    ctx.fillStyle='#242a26';ctx.fillRect(x-37,t+h+3,74,7);ctx.fillStyle='#958a71';ctx.fillRect(x-33,t+h+4,66,5);ctx.fillRect(x-25,t+h+10,50,4);
+    ctx.fillStyle='#242a26';ctx.fillRect(x-48,t+h+3,96,7);ctx.fillStyle='#958a71';ctx.fillRect(x-43,t+h+4,86,5);ctx.fillRect(x-34,t+h+10,68,4);
     // Window lamps flicker as warm pixels.
     if(style!=="guild"&&style!=="stable"){
       const winY=t+h-49;
@@ -871,11 +894,15 @@
   }
   function drawWorkbench(){
     const p=topPoint(workbench.x,workbench.y),x=p.x,y=p.y;
-    ctx.fillStyle='rgba(3,7,6,.38)';ctx.fillRect(x-44,y+9,88,9);
-    ctx.fillStyle='#3f2c22';ctx.fillRect(x-36,y-8,72,9);ctx.fillRect(x-30,y+1,7,17);ctx.fillRect(x+23,y+1,7,17);
-    ctx.fillStyle='#987047';ctx.fillRect(x-40,y-15,80,10);ctx.fillStyle='#c09a60';ctx.fillRect(x-35,y-13,70,3);
-    ctx.fillStyle='#252d2b';ctx.fillRect(x-25,y-22,13,8);ctx.fillStyle='#a3b0a1';ctx.fillRect(x-22,y-20,7,4);
-    ctx.fillStyle='#b99358';ctx.fillRect(x+4,y-25,6,11);ctx.fillRect(x+1,y-19,12,4);
+    ctx.fillStyle='rgba(3,7,6,.48)';ctx.fillRect(x-49,y+10,100,10);
+    ctx.fillStyle='#35251d';ctx.fillRect(x-42,y-8,84,11);ctx.fillRect(x-34,y+2,8,21);ctx.fillRect(x+25,y+2,8,21);
+    ctx.fillStyle='#88613c';ctx.fillRect(x-47,y-17,94,11);ctx.fillStyle='#c09a60';ctx.fillRect(x-42,y-15,84,3);
+    // Hammer, calipers, small vice, and scattered stone blanks.
+    ctx.fillStyle='#343b3a';ctx.fillRect(x-28,y-26,19,8);ctx.fillStyle='#b9b7a8';ctx.fillRect(x-22,y-31,5,17);
+    ctx.fillStyle='#98754b';ctx.fillRect(x+2,y-29,5,18);ctx.fillRect(x-4,y-30,17,5);
+    ctx.fillStyle='#252b2b';ctx.fillRect(x+23,y-25,13,10);ctx.fillStyle='#8b9994';ctx.fillRect(x+25,y-28,9,4);
+    const bits=[[-79,17,'#6d716b'],[-62,28,'#8a887a'],[61,22,'#6d716b'],[79,13,'#9d917a'],[-34,33,'#777b70']];
+    for(const [bx,by,c] of bits){ctx.fillStyle='#1b201e';ctx.fillRect(x+bx-5,y+by+2,13,5);ctx.fillStyle=c;ctx.fillRect(x+bx-6,y+by-4,12,7);ctx.fillRect(x+bx-2,y+by-7,6,4);}
   }
   function drawWorkshopTrinkets(){
     worldItems.forEach((item,i)=>{
@@ -889,13 +916,34 @@
       if(item.kind==='gear'){ctx.fillStyle='#f0d28c';ctx.fillRect(x-3,y-7,6,7);ctx.fillRect(x-8,y-4,16,3);}
     });
   }
-  function drawStableSignAndHay(){
-    const x=topPoint(6.6,11.9).x,y=topPoint(6.6,11.9).y;
-    ctx.fillStyle='#3b2c20';ctx.fillRect(x-2,y-34,4,35);ctx.fillStyle='#8e6b42';ctx.fillRect(x-33,y-38,66,13);ctx.fillStyle='#dbc18a';ctx.fillRect(x-28,y-35,56,7);
-    ctx.fillStyle='#29251d';ctx.font='6px "Press Start 2P", monospace';ctx.textAlign='center';ctx.fillText('STABLE',x,y-30);
-    // Hay bales just inside the open side of the shed.
-    const b=topPoint(7.3,11.8);ctx.fillStyle='#92743d';ctx.fillRect(b.x-13,b.y-10,24,11);ctx.fillStyle='#d2b36c';ctx.fillRect(b.x-10,b.y-12,18,4);ctx.fillRect(b.x-5,b.y-8,3,8);
+  function drawWorkshopStable(time){
+    const x=stable.x*TOP_TILE_W,y=stable.y*TOP_TILE_H,w=stable.w*TOP_TILE_W,h=stable.d*TOP_TILE_H;
+    const l=x-w/2,t=y-h/2;
+    ctx.fillStyle='rgba(2,6,6,.55)';ctx.fillRect(l-14,t+16,w+28,h+18);
+    // Back wall and side posts make this read as a separate horse shed, not a porch.
+    ctx.fillStyle='#342a22';ctx.fillRect(l,t+8,w,h-12);
+    ctx.fillStyle='#72563a';ctx.fillRect(l+9,t+15,w-18,h-28);
+    ctx.fillStyle='#211f1b';ctx.fillRect(l+14,t+20,w-28,h-36);
+    ctx.fillStyle='#765a3b';ctx.fillRect(l-5,t+2,10,h-7);ctx.fillRect(l+w-5,t+2,10,h-7);
+    ctx.fillStyle='#a17c4e';ctx.fillRect(l-9,t+1,w+18,8);
+    // Deep charcoal roof with timber rafters and a peaked pixel ridge.
+    ctx.fillStyle='#1a211e';ctx.fillRect(l-15,t-17,w+30,23);
+    ctx.fillStyle='#34362e';ctx.fillRect(l-10,t-24,w+20,12);
+    ctx.fillStyle='#65513b';ctx.fillRect(l-4,t-29,w+8,7);
+    for(let xx=l+7;xx<l+w-5;xx+=20){ctx.fillStyle='#8d704a';ctx.fillRect(xx,t-16,5,18);}
+    // Stall divisions and open lower frontage. The animals remain visible from the path.
+    for(let i=1;i<3;i++){const sx=l+i*w/3;ctx.fillStyle='#98764d';ctx.fillRect(sx-4,t+20,8,h-32);ctx.fillStyle='#c2a16b';ctx.fillRect(sx-7,t+19,14,5);}
+    ctx.fillStyle='#211d18';ctx.fillRect(l+12,t+h-30,w-24,6);
+    ctx.fillStyle='#b18b58';ctx.fillRect(l+12,t+h-28,w-24,4);
+    ctx.fillStyle='#d4b17a';ctx.fillRect(l+8,t+9,5,7);ctx.fillRect(l+w-13,t+9,5,7);
+    // Stable sign.
+    ctx.fillStyle='#3b2c20';ctx.fillRect(x-2,t-45,4,24);ctx.fillStyle='#8e6b42';ctx.fillRect(x-61,t-53,122,15);
+    ctx.fillStyle='#dbc18a';ctx.fillRect(x-56,t-50,112,8);ctx.fillStyle='#29251d';ctx.font='7px "Press Start 2P", monospace';ctx.textAlign='center';ctx.fillText('STABLE',x,t-44);
+    // Hay bales and buckets sit inside the open stalls.
+    for(const [hx,hy] of [[l+33,t+h-38],[l+w-43,t+h-38]]){ctx.fillStyle='#98743d';ctx.fillRect(hx,hy,25,13);ctx.fillStyle='#d3b36b';ctx.fillRect(hx+3,hy-3,18,4);ctx.fillStyle='#694d2d';ctx.fillRect(hx+11,hy,3,13);}
+    const bucketX=l+w-22,bucketY=t+h-24;ctx.fillStyle='#4b5551';ctx.fillRect(bucketX,bucketY,14,13);ctx.fillStyle='#a2aaa0';ctx.fillRect(bucketX+2,bucketY,10,3);
   }
+  function drawStableSignAndHay(){ /* stable details are drawn as part of drawWorkshopStable */ }
   function drawWorldItem(item){
     const p=topPoint(item.x,item.y),x=p.x,y=p.y;
     ctx.fillStyle='rgba(1,5,5,.4)';ctx.fillRect(x-9,y+3,18,5);
@@ -907,34 +955,92 @@
   }
   function drawPark(time){
     const x=park.x*TOP_TILE_W,y=park.y*TOP_TILE_H,w=park.w*TOP_TILE_W,h=park.h*TOP_TILE_H;
-    ctx.fillStyle='rgba(10,22,18,.65)';ctx.fillRect(x-w/2,y-h/2,w,h);
-    ctx.fillStyle='#293e31';ctx.fillRect(x-w/2+8,y-h/2+8,w-16,h-16);
-    for(let i=0;i<28;i++){const px=x-w/2+18+hashNoise(i,park.y,3)*(w-36),py=y-h/2+15+hashNoise(park.x,i,5)*(h-30);ctx.fillStyle=i%3?'#466042':'#a1a66e';ctx.fillRect(px,py,3,4);}
-    // Little reading garden with two benches and a clipped hedge border.
-    ctx.fillStyle='#182721';ctx.fillRect(x-w/2+8,y-h/2+8,w-16,5);ctx.fillRect(x-w/2+8,y+h/2-13,w-16,5);
-    for(const bx of [x-60,x+60]){ctx.fillStyle='#433020';ctx.fillRect(bx-24,y+28,48,7);ctx.fillRect(bx-19,y+35,6,10);ctx.fillRect(bx+13,y+35,6,10);ctx.fillStyle='#977044';ctx.fillRect(bx-25,y+24,50,6);}
-    ctx.fillStyle='#68705a';ctx.fillRect(x-10,y-18,20,5);ctx.fillStyle='#a6a17d';ctx.fillRect(x-7,y-24,14,6);
+    const l=x-w/2,t=y-h/2,r=x+w/2,b=y+h/2;
+    ctx.fillStyle='rgba(3,8,8,.42)';ctx.fillRect(l-10,t+12,w+20,h+12);
+    // The garden is cut into the same ground plane, with a continuous low hedge curb.
+    ctx.fillStyle='#1d3027';ctx.fillRect(l,t,w,h);
+    ctx.fillStyle='#344c36';ctx.fillRect(l+10,t+10,w-20,h-20);
+    for(let i=0;i<95;i++){
+      const px=l+18+hashNoise(i,park.y,3)*(w-36),py=t+16+hashNoise(park.x,i,5)*(h-32);
+      ctx.fillStyle=i%4===0?'#788b5b':i%3===0?'#3e6244':'#516b46';ctx.fillRect(px,py,4+(i%3)*2,4);
+    }
+    // Stone walkways form a clear cross through the park and meet the west gate.
+    ctx.fillStyle='#777563';ctx.fillRect(l+12,y-13,w-24,26);ctx.fillRect(x-13,t+12,26,h-24);
+    ctx.fillStyle='#a9a083';
+    for(let px=l+17;px<r-15;px+=30){ctx.fillRect(px,y-10,18,3);ctx.fillRect(px+7,y+5,13,3);}
+    for(let py=t+18;py<b-14;py+=30){ctx.fillRect(x-10,py,3,18);ctx.fillRect(x+5,py+7,3,13);}
+    // Continuous hedge border, with a deliberate west-side entrance from the library path.
+    ctx.fillStyle='#14271f';ctx.fillRect(l,t,w,17);ctx.fillRect(l,b-17,w,17);ctx.fillRect(r-17,t,17,h);
+    ctx.fillRect(l,t,17,(h-park.gate*TOP_TILE_H)/2);ctx.fillRect(l,t+h/2+park.gate*TOP_TILE_H/2,17,(h-park.gate*TOP_TILE_H)/2);
+    for(let xx=l+8;xx<r-8;xx+=20){ctx.fillStyle='#456547';ctx.fillRect(xx,t-3,14,20);ctx.fillRect(xx,b-17,14,20);}
+    for(let yy=t+8;yy<b-8;yy+=20){ctx.fillStyle='#456547';ctx.fillRect(r-17,yy,20,14);}
+    // Reading pergola, stone planters, and two full-size benches.
+    for(const bx of [x-2.8*TOP_TILE_W,x+2.8*TOP_TILE_W]){
+      const by=y+1.2*TOP_TILE_H;ctx.fillStyle='#3b2b20';ctx.fillRect(bx-34,by-8,68,9);ctx.fillRect(bx-27,by+1,8,17);ctx.fillRect(bx+19,by+1,8,17);
+      ctx.fillStyle='#a17b4d';ctx.fillRect(bx-37,by-13,74,8);ctx.fillStyle='#d0b17a';ctx.fillRect(bx-32,by-12,64,3);
+    }
+    // Planters anchor the corners and keep the garden from feeling like a floating rectangle.
+    for(const [px,py] of [[l+50,t+47],[r-50,t+47],[l+50,b-45],[r-50,b-45]]){
+      ctx.fillStyle='#252e27';ctx.fillRect(px-17,py-8,34,15);ctx.fillStyle='#3d6540';ctx.fillRect(px-14,py-19,28,14);ctx.fillStyle='#7c9e58';ctx.fillRect(px-6,py-22,10,5);
+    }
+    // Small stone gateposts at the west entrance.
+    ctx.fillStyle='#8b826b';ctx.fillRect(l-2,y-park.gate*TOP_TILE_H/2-7,12,30);ctx.fillRect(l-2,y+park.gate*TOP_TILE_H/2-23,12,30);
+    ctx.fillStyle='#c0ad7f';ctx.fillRect(l-4,y-park.gate*TOP_TILE_H/2-10,16,6);ctx.fillRect(l-4,y+park.gate*TOP_TILE_H/2+1,16,6);
+    ctx.fillStyle='#d9c18c';ctx.font='7px "Press Start 2P", monospace';ctx.textAlign='center';ctx.fillText('THE READING GARDEN',x,t+31);
   }
   function drawParkVisitor(n,time){
-    let x=n.x,y=n.y;
-    if(n.kind==='walker'){x+=Math.sin(time*.00028+n.phase)*.65;y+=Math.cos(time*.00022+n.phase)*.35;}
+    let x=n.baseX,y=n.baseY;
+    if(n.kind==='walker'){
+      x+=Math.sin(time*.00022+n.phase)*.46;
+      y+=Math.cos(time*.00019+n.phase)*.30;
+    }
     const p=topPoint(x,y),px=p.x,py=p.y;
-    const bob=n.kind==='reader'?Math.sin(time*.001+n.phase)*.5:Math.sin(time*.009+n.phase)*2;
-    ctx.fillStyle='rgba(3,7,6,.35)';ctx.fillRect(px-10,py+4,20,5);
-    ctx.fillStyle='#2c2930';ctx.fillRect(px-7,py-17+bob,14,17);ctx.fillStyle='#a5a18d';ctx.fillRect(px-4,py-17+bob,8,15);
-    ctx.fillStyle='#9a7056';ctx.fillRect(px-6,py-29+bob,12,12);ctx.fillStyle='#24201e';ctx.fillRect(px-7,py-31+bob,14,5);
-    if(n.kind==='reader'){ctx.fillStyle='#e1d3a6';ctx.fillRect(px+5,py-15+bob,10,7);ctx.fillStyle='#785f3d';ctx.fillRect(px+9,py-15+bob,1,7);}
-    else{ctx.fillStyle='#4a4035';ctx.fillRect(px-5,py-1+bob,4,6);ctx.fillRect(px+2,py-1-bob,4,6);}
+    const walk=n.kind==='walker'?Math.sin(time*.006+n.phase):0;
+    const bob=n.kind==='reader'?Math.sin(time*.001+n.phase)*.6:Math.abs(walk)*1.5;
+    ctx.fillStyle='rgba(2,6,7,.42)';ctx.fillRect(px-15,py+7,30,7);
+    // Properly scaled village folk: head, coat, arms, legs, hair, and boots.
+    ctx.fillStyle='#171a1b';ctx.fillRect(px-9,py-22+bob,8,24+walk*2);ctx.fillRect(px+2,py-22+bob,8,24-walk*2);
+    ctx.fillStyle='#27292a';ctx.fillRect(px-11,py-1+bob,11,6);ctx.fillRect(px+1,py-1+bob,12,6);
+    ctx.fillStyle=n.coat||'#53665a';ctx.fillRect(px-14,py-49+bob,28,29);ctx.fillRect(px-18,py-44+bob,7,20);ctx.fillRect(px+11,py-44+bob,7,20);
+    ctx.fillStyle='#d8d0bc';ctx.fillRect(px-4,py-47+bob,8,20);
+    ctx.fillStyle='#5f3030';ctx.fillRect(px-2,py-44+bob,4,12);
+    ctx.fillStyle=n.skin||'#c58c68';ctx.fillRect(px-10,py-68+bob,20,19);ctx.fillRect(px-13,py-62+bob,4,7);ctx.fillRect(px+9,py-62+bob,4,7);
+    ctx.fillStyle=n.hair||'#332b25';ctx.fillRect(px-12,py-72+bob,24,8);ctx.fillRect(px-11,py-66+bob,4,5);ctx.fillRect(px+7,py-66+bob,4,5);
+    ctx.fillStyle='#211d1c';ctx.fillRect(px-6,py-59+bob,3,3);ctx.fillRect(px+3,py-59+bob,3,3);
+    if(n.kind==='reader'){
+      ctx.fillStyle='#e4d6af';ctx.fillRect(px+12,py-43+bob,15,10);ctx.fillStyle='#795d3b';ctx.fillRect(px+18,py-43+bob,2,10);ctx.fillStyle='#c4a56e';ctx.fillRect(px+13,py-45+bob,13,2);
+    }else{
+      ctx.fillStyle=n.skin||'#c58c68';ctx.fillRect(px-20,py-36+bob+walk*2,7,6);ctx.fillRect(px+14,py-36+bob-walk*2,7,6);
+    }
+    if(state.speechBubble&&state.speechBubble.id===n.id&&time<state.speechBubble.until){
+      const lines=state.speechBubble.text.match(/.{1,27}(?:\s|$)/g)||[state.speechBubble.text];
+      const clean=lines.slice(0,3).map(v=>v.trim());
+      const bw=226,bh=clean.length*13+15,bx=px-bw/2,by=py-118-bh;
+      ctx.fillStyle='rgba(8,13,14,.96)';ctx.fillRect(bx-3,by-3,bw+6,bh+6);
+      ctx.fillStyle='#d4bd85';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#171e1b';ctx.fillRect(bx+3,by+3,bw-6,bh-6);
+      ctx.fillStyle='#f0e2bd';ctx.font='6px "Press Start 2P", monospace';ctx.textAlign='left';ctx.textBaseline='top';
+      clean.forEach((line,i)=>ctx.fillText(line,bx+9,by+8+i*13));
+      ctx.fillStyle='#d4bd85';ctx.fillRect(px-5,by+bh,10,6);ctx.fillRect(px-2,by+bh+5,5,4);
+    }
   }
   function drawRecordsFence(){
-    const x=40*TOP_TILE_W,y=36.9*TOP_TILE_H,halfW=4.0*TOP_TILE_W,halfH=2.7*TOP_TILE_H;
-    ctx.fillStyle='#201f1d';
-    for(let xx=x-halfW;xx<=x+halfW;xx+=28){ctx.fillRect(xx,y-halfH,5,17);ctx.fillRect(xx,y+halfH-17,5,17);}
-    for(let yy=y-halfH;yy<=y+halfH;yy+=28){ctx.fillRect(x-halfW,yy,5,17);ctx.fillRect(x+halfW,yy,5,17);}
-    ctx.fillStyle='#93876c';ctx.fillRect(x-halfW,y-halfH,halfW*2,4);ctx.fillRect(x-halfW,y+halfH-4,halfW*2,4);ctx.fillRect(x-halfW,y-halfH,4,halfH*2);ctx.fillRect(x+halfW-4,y-halfH,4,halfH*2);
-    // Deliberate gate opening at the southern approach.
-    ctx.fillStyle='#151b19';ctx.fillRect(x-43,y+halfH-8,86,18);ctx.fillStyle='#b59c6d';ctx.fillRect(x-43,y+halfH-8,5,18);ctx.fillRect(x+38,y+halfH-8,5,18);
-    for(const gx of [x-48,x+48]){ctx.fillStyle='#c4b48b';ctx.fillRect(gx-3,y+halfH-21,6,13);ctx.fillRect(gx-7,y+halfH-25,14,5);}
+    const x=recordsEnclosure.x*TOP_TILE_W,y=recordsEnclosure.y*TOP_TILE_H;
+    const halfW=recordsEnclosure.halfW*TOP_TILE_W,halfH=recordsEnclosure.halfH*TOP_TILE_H;
+    const l=x-halfW,r=x+halfW,t=y-halfH,b=y+halfH,gate=recordsEnclosure.gate*TOP_TILE_W;
+    ctx.fillStyle='rgba(5,8,8,.36)';ctx.fillRect(l-5,t+7,halfW*2+10,halfH*2+8);
+    // One clean rectangle, dimensioned around the building, with the gate centered on its door.
+    ctx.fillStyle='#191f1d';ctx.fillRect(l,t,r-l,7);ctx.fillRect(l,b-7,r-l,7);ctx.fillRect(l,t,7,b-t);ctx.fillRect(r-7,t,7,b-t);
+    ctx.fillStyle='#8a806a';ctx.fillRect(l,t,r-l,4);ctx.fillRect(l,b-4,(r-l-gate)/2,4);ctx.fillRect(x+gate/2,b-4,(r-l-gate)/2,4);ctx.fillRect(l,t,4,b-t);ctx.fillRect(r-4,t,4,b-t);
+    // Evenly spaced stone posts and matching capstones.
+    for(let xx=l+10;xx<r-8;xx+=36){
+      ctx.fillStyle='#282c29';ctx.fillRect(xx-4,t-5,9,18);ctx.fillRect(xx-4,b-13,9,18);
+      ctx.fillStyle='#b1a382';ctx.fillRect(xx-6,t-8,13,5);if(Math.abs(xx-x)>gate/2+15)ctx.fillRect(xx-6,b-15,13,5);
+    }
+    for(let yy=t+12;yy<b-10;yy+=36){
+      for(const xx of [l,r-8]){ctx.fillStyle='#282c29';ctx.fillRect(xx,yy,9,17);ctx.fillStyle='#b1a382';ctx.fillRect(xx-3,yy-3,15,5);}
+    }
+    // Gate piers and a visibly open central passage.
+    for(const gx of [x-gate/2,x+gate/2]){ctx.fillStyle='#252c29';ctx.fillRect(gx-6,b-23,12,23);ctx.fillStyle='#c0ad83';ctx.fillRect(gx-9,b-27,18,6);ctx.fillStyle='#d2bb83';ctx.fillRect(gx-2,b-19,4,10);}
   }
   function drawTopAltar(time){
     const x=Math.round(altar.x*TOP_TILE_W),y=Math.round(altar.y*TOP_TILE_H);
@@ -989,12 +1095,27 @@
   }
   function drawTopLantern(l,time){
     const x=Math.round(l.x*TOP_TILE_W),y=Math.round(l.y*TOP_TILE_H);
-    ctx.fillStyle='rgba(4,16,12,.35)';ctx.fillRect(x-9,y-2,18,6);
-    ctx.fillStyle='#4d3824';ctx.fillRect(x-3,y-19,6,20);
-    ctx.fillStyle='#87643c';ctx.fillRect(x-9,y-27,18,13);
-    ctx.fillStyle='#f2cb73';ctx.fillRect(x-5,y-24,10,8);
-    ctx.fillStyle='#fff0a4';ctx.fillRect(x-2,y-22,4,4);
-    if(!state.reducedMotion){const a=.12+.07*Math.sin(time*.005+l.x);ctx.fillStyle=`rgba(249,198,103,${a})`;ctx.fillRect(x-18,y-39,36,5);ctx.fillRect(x-13,y-44,26,5);}
+    ctx.fillStyle='rgba(4,8,12,.48)';ctx.fillRect(x-10,y-2,20,7);
+    ctx.fillStyle='#3c3026';ctx.fillRect(x-3,y-22,6,23);ctx.fillStyle='#8a653d';ctx.fillRect(x-10,y-30,20,14);
+    ctx.fillStyle='#d09d50';ctx.fillRect(x-7,y-27,14,9);ctx.fillStyle='#ffe39a';ctx.fillRect(x-3,y-25,6,6);
+    ctx.fillStyle='#24201b';ctx.fillRect(x-13,y-33,26,4);ctx.fillRect(x-8,y-37,16,4);
+  }
+  function drawLanternGlow(l,time){
+    const x=Math.round(l.x*TOP_TILE_W),y=Math.round(l.y*TOP_TILE_H)-17;
+    const flicker=state.reducedMotion?1:(.88+.12*Math.sin(time*.006+l.x*1.7));
+    ctx.save();ctx.globalCompositeOperation='screen';
+    const g=ctx.createRadialGradient(x,y,4,x,y,126);
+    g.addColorStop(0,`rgba(255,194,94,${.22*flicker})`);g.addColorStop(.35,`rgba(214,151,68,${.12*flicker})`);g.addColorStop(1,'rgba(177,112,48,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,126,0,Math.PI*2);ctx.fill();
+    // Pixelated square falloff keeps the light in the same chunky visual language as the tiles.
+    const cell=18;
+    for(let gy=-5;gy<=5;gy++)for(let gx=-5;gx<=5;gx++){
+      const d=Math.hypot(gx,gy);if(d>5.25)continue;
+      const a=Math.max(0,(1-d/5.4)*.12*flicker);
+      if(((gx*3+gy*5+l.x*7)|0)%4===0)continue;
+      ctx.fillStyle=`rgba(238,174,82,${a})`;ctx.fillRect(x+gx*cell,y+gy*cell,cell,cell);
+    }
+    ctx.restore();
   }
   function drawTopDecor(d,time){
     const x=Math.round(d.x*TOP_TILE_W),y=Math.round(d.y*TOP_TILE_H);
@@ -1078,33 +1199,43 @@
 
   function drawFogTop(time,left,top,right,bottom){
     const clouds=[
-      {x:7,y:8.8,w:8.5,h:2.1,s:.56,p:.2,a:.21},{x:18,y:16.4,w:9.0,h:2.2,s:-.42,p:1.7,a:.23},
-      {x:33,y:27.3,w:10.0,h:2.3,s:.38,p:3.3,a:.22},{x:43,y:8.2,w:7.5,h:2.0,s:-.34,p:5.1,a:.20},
-      {x:24,y:35.8,w:12.0,h:2.5,s:.27,p:2.6,a:.18},{x:25,y:21.2,w:7.0,h:1.8,s:-.22,p:4.2,a:.24}
+      {x:39,y:36,w:9.0,p:.2,a:.20,s:.38},{x:48,y:42,w:10,p:1.7,a:.22,s:-.32},
+      {x:24,y:25,w:8.5,p:3.3,a:.18,s:.25},{x:61,y:25,w:9,p:5.1,a:.20,s:-.28},
+      {x:29,y:56,w:9.5,p:2.6,a:.19,s:.20},{x:58,y:57,w:10.5,p:4.2,a:.21,s:-.22},
+      {x:73,y:31,w:8,p:5.7,a:.19,s:.25}
     ];
     for(const c of clouds){
       const drift=state.reducedMotion?0:Math.sin(time*.00011+c.p)*38+c.s*time*.018;
       const cx=Math.round(c.x*TOP_TILE_W+drift),cy=Math.round(c.y*TOP_TILE_H+Math.sin(time*.00018+c.p)*18);
-      ctx.save();ctx.globalAlpha=c.a;
-      // Blocky layered fog banks roll over the grass like low charcoal clouds.
-      ctx.fillStyle='#a8b8ad';
-      for(let i=0;i<11;i++){
-        const bx=cx+(i-5)*26+Math.sin(time*.0003+i+c.p)*9;
+      ctx.save();ctx.globalAlpha=c.a;ctx.fillStyle='#84948d';
+      for(let i=0;i<13;i++){
+        const bx=cx+(i-6)*25+Math.sin(time*.0003+i+c.p)*9;
         const by=cy+Math.sin(i*1.4+c.p+time*.00012)*10;
-        ctx.fillRect(bx,by,54,16);ctx.fillRect(bx+8,by-10,32,12);ctx.fillRect(bx+18,by+13,38,9);
+        ctx.fillRect(bx,by,58,16);ctx.fillRect(bx+8,by-10,36,12);ctx.fillRect(bx+18,by+13,42,9);
       }
-      ctx.fillStyle='#d4ddd2';ctx.globalAlpha=c.a*.42;
-      for(let i=0;i<6;i++)ctx.fillRect(cx+(i-3)*37,cy+Math.sin(time*.0002+i)*8,30,7);
       ctx.restore();
     }
   }
   function drawFogForeground(time,left,top,right,bottom){
-    const banks=[{x:12,y:23,w:5.5,p:1.2},{x:29,y:12,w:6.5,p:3.7},{x:39,y:31,w:5.2,p:5.4}];
-    ctx.save();ctx.globalAlpha=.16;ctx.fillStyle='#c1c9c1';
+    const banks=[
+      {x:18,y:25,w:8.5,p:.4,a:.27,s:.010},{x:39,y:41,w:10,p:2.1,a:.31,s:-.008},
+      {x:63,y:31,w:9,p:3.7,a:.29,s:.009},{x:55,y:57,w:11,p:5.2,a:.24,s:-.006},
+      {x:28,y:58,w:8,p:1.4,a:.25,s:.007},{x:73,y:48,w:8,p:4.8,a:.28,s:-.009}
+    ];
+    ctx.save();ctx.globalCompositeOperation='screen';
     for(const b of banks){
-      const x=b.x*TOP_TILE_W+(state.reducedMotion?0:Math.sin(time*.00016+b.p)*70);
-      const y=b.y*TOP_TILE_H+(state.reducedMotion?0:Math.cos(time*.0002+b.p)*20);
-      for(let i=0;i<9;i++){const xx=x+(i-4)*24,yy=y+Math.sin(i+b.p+time*.00025)*9;ctx.fillRect(xx,yy,40,10);ctx.fillRect(xx+8,yy-6,25,8);}
+      const drift=state.reducedMotion?0:Math.sin(time*.00013+b.p)*46+time*b.s;
+      const x=b.x*TOP_TILE_W+drift,y=b.y*TOP_TILE_H+Math.cos(time*.00017+b.p)*24;
+      ctx.globalAlpha=b.a;
+      ctx.fillStyle='#9ba9a1';
+      // Wide, broken pixel bands intentionally render after every actor and object.
+      for(let i=0;i<15;i++){
+        const xx=x+(i-7)*25+Math.sin(time*.00024+i+b.p)*12;
+        const yy=y+Math.sin(i*1.1+b.p+time*.00014)*16;
+        ctx.fillRect(xx,yy,68,17);ctx.fillRect(xx+10,yy-11,40,12);ctx.fillRect(xx+19,yy+13,48,10);
+      }
+      ctx.globalAlpha=b.a*.42;ctx.fillStyle='#c0cbc0';
+      for(let i=0;i<7;i++)ctx.fillRect(x+(i-3)*52,y+Math.sin(i+b.p+time*.0002)*13,46,8);
     }
     ctx.restore();
   }
@@ -1131,12 +1262,13 @@
   function drawTopDownScene(time=0){
     if(!ctx||!canvas||!resizeCanvas())return;
     const w=state.width,h=state.height,dpr=state.dpr;
-    const zoom=w<650?.98:clamp(Math.min(w/880,h/560),1.18,1.58);
+    // The world extends far beyond the camera viewport; only the nearby district is revealed.
+    const zoom=w<650?1.20:clamp(Math.min(w/820,h/520),1.48,1.78);
     const cam=topPoint(state.player.x,state.player.y);
     const offsetX=Math.round((w/2-cam.x*zoom)*dpr)/dpr,offsetY=Math.round((h/2-cam.y*zoom)*dpr)/dpr;
     state.camera={offsetX,offsetY,zoom};
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-    ctx.fillStyle='#12271f';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#090f13';ctx.fillRect(0,0,w,h);
     ctx.setTransform(dpr*zoom,0,0,dpr*zoom,dpr*offsetX,dpr*offsetY);
     const left=-offsetX/(TOP_TILE_W*zoom),top=-offsetY/(TOP_TILE_H*zoom);
     const right=left+w/(TOP_TILE_W*zoom),bottom=top+h/(TOP_TILE_H*zoom);
@@ -1144,14 +1276,16 @@
     grassClumps.forEach(g=>{if(g.x>left-1&&g.x<right+1&&g.y>top-1&&g.y<bottom+1&&!isTopPath(g.x,g.y))drawGrassClump(g,time);});
     drawFogTop(time,left,top,right,bottom);
     const objects=[];
-    trees.forEach(t=>objects.push({depth:t.y,draw:()=>drawTopTree(t,time)}));
+    trees.forEach(t=>objects.push({depth:t.y+.4,draw:()=>drawTopTree(t,time)}));
     cottages.forEach(c=>objects.push({depth:c.y+c.d/2,draw:()=>drawTopHouse(c,true)}));
+    // Draw the archive enclosure behind the building; its front and sides share the building's alignment.
+    objects.push({depth:recordsEnclosure.y-recordsEnclosure.halfH,draw:()=>drawRecordsFence()});
     houses.forEach(house=>objects.push({depth:house.y+house.d/2,draw:()=>drawTopHouse(house,false)}));
-    objects.push({depth:park.y+1.8,draw:()=>drawPark(time)});
+    objects.push({depth:stable.y-1.0,draw:()=>drawWorkshopStable(time)});
+    objects.push({depth:park.y-park.h/2+.2,draw:()=>drawPark(time)});
     objects.push({depth:workbench.y,draw:()=>drawWorkbench(time)});
-    objects.push({depth:37.0,draw:()=>drawRecordsFence()});
-    horses.forEach(h=>objects.push({depth:12.75,draw:()=>drawHorse(h,time)}));
-    parkVisitors.forEach(n=>objects.push({depth:n.y+Math.sin(time*.00035+n.phase)*.35,draw:()=>drawParkVisitor(n,time)}));
+    horses.forEach(h=>objects.push({depth:h.y+.65,draw:()=>drawHorse(h,time)}));
+    parkVisitors.forEach(n=>objects.push({depth:n.baseY+.4,draw:()=>drawParkVisitor(n,time)}));
     worldItems.forEach(item=>objects.push({depth:item.y,draw:()=>drawWorldItem(item)}));
     lanterns.forEach(l=>objects.push({depth:l.y,draw:()=>drawTopLantern(l,time)}));
     decor.forEach(d=>objects.push({depth:d.y,draw:()=>drawTopDecor(d,time)}));
@@ -1159,6 +1293,10 @@
     objects.push({depth:state.player.y,draw:()=>drawTuxedoPlayer(time)});
     objects.sort((a,b)=>a.depth-b.depth).forEach(o=>o.draw());
     drawStableSignAndHay();
+    // A subtle moonlit wash darkens the whole scene before warm lanterns cut through it.
+    ctx.fillStyle='rgba(5,9,19,.25)';ctx.fillRect(left*TOP_TILE_W,top*TOP_TILE_H,(right-left)*TOP_TILE_W,(bottom-top)*TOP_TILE_H);
+    lanterns.forEach(l=>{if(l.x>left-3&&l.x<right+3&&l.y>top-3&&l.y<bottom+3)drawLanternGlow(l,time);});
+    // Foreground fog is deliberately the final world-space layer and passes OVER the player.
     drawFogForeground(time,left,top,right,bottom);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     drawVignette(w,h);
@@ -1210,6 +1348,12 @@
 
   function nearestOverworldTarget() {
     let best=null,bestD=Infinity;
+    for(const n of parkVisitors){
+      const nx=n.baseX+(n.kind==='walker'?Math.sin(state.now*.00022+n.phase)*.46:0);
+      const ny=n.baseY+(n.kind==='walker'?Math.cos(state.now*.00019+n.phase)*.30:0);
+      const d=Math.hypot(state.player.x-nx,state.player.y-ny);
+      if(d<1.12&&d<bestD){best={type:"npc",item:n};bestD=d;}
+    }
     for(const house of houses){
       const d=distance(state.player,house.anchor);
       if(d<1.35 && d<bestD){best={type:"house",item:house};bestD=d;}
@@ -1247,7 +1391,8 @@
     const visible=!!target && state.gameRunning && displayOverlay.classList.contains("hidden") && pauseOverlay.classList.contains("hidden") && settingsOverlay.classList.contains("hidden");
     prompt.classList.toggle("hidden",!visible);
     if(!visible) return;
-    if(target.type==="house") promptText.textContent=`ENTER ${target.item.title}`;
+    if(target.type==="npc") promptText.textContent="TALK · E";
+    else if(target.type==="house") promptText.textContent=`ENTER ${target.item.title}`;
     else if(target.type==="item") promptText.textContent=`PICK UP ${target.item.name}`;
     else if(target.type==="altar") promptText.textContent=state.found.size===4?"RESTORE THE CREST · E / CLICK":"EXAMINE THE ALTAR";
     else if(target.type==="display") promptText.textContent=`INSPECT ${target.item.title}`;
@@ -1255,6 +1400,7 @@
   }
 
   function enterRoom(house) {
+    state.speechBubble=null;
     state.scene="interior";
     state.activeRoom=house.room;
     state.player={x:7,y:9.5,facing:"down",moving:false,walkTime:0};
@@ -1265,9 +1411,10 @@
 
   function exitRoom() {
     const house=houses.find(h=>h.room===state.activeRoom);
+    state.speechBubble=null;
     state.scene="overworld";
     state.activeRoom=null;
-    state.player={x:house?.anchor.x ?? 25,y:house?.anchor.y ?? 26.2,facing:"down",moving:false,walkTime:0};
+    state.player={x:house?.anchor.x ?? 42,y:house?.anchor.y ?? 42,facing:"down",moving:false,walkTime:0};
     setSceneLabels();
     drawScene(performance.now());
   }
@@ -1340,6 +1487,9 @@
         const index=worldItems.findIndex(x=>x.id===target.item.id);
         if(index>=0){state.handItem=worldItems.splice(index,1)[0];promptText.textContent=`HOLDING ${state.handItem.name} · Q TO DROP`;}
       }
+      else if(target.type==="npc"){
+        state.speechBubble={id:target.item.id,text:target.item.line,until:state.now+5200};
+      }
       else inspectAltar();
     } else {
       const target=nearestRoomTarget();
@@ -1351,49 +1501,58 @@
 
   function isBlocked(next) {
     if(state.scene==="overworld"){
-      const radius=.28;
+      const radius=.30;
       if(next.x<.55||next.y<.55||next.x>WORLD_W-.55||next.y>WORLD_H-.55)return true;
       const hitsRect=(cx,cy,hw,hh,pad=radius)=>Math.abs(next.x-cx)<hw+pad&&Math.abs(next.y-cy)<hh+pad;
       for(const house of houses){
-        // Keep the front doorway clear while the rest of the footprint remains solid.
-        const inBody=hitsRect(house.x,house.y,house.w/2-.08,house.d/2-.1);
-        const atDoor=Math.abs(next.x-house.anchor.x)<.58&&next.y>house.anchor.y-.05&&next.y<house.anchor.y+.55;
-        if(inBody&&!atDoor)return true;
+        const inBody=hitsRect(house.x,house.y,house.w/2-.10,house.d/2-.10);
+        const doorClear=Math.abs(next.x-house.anchor.x)<.76&&next.y>house.y+house.d/2-1.25&&next.y<house.anchor.y+.58;
+        if(inBody&&!doorClear)return true;
       }
       for(const cottage of cottages){if(hitsRect(cottage.x,cottage.y,cottage.w/2-.12,cottage.d/2-.12))return true;}
-      if(distance(next,altar)<.96)return true;
-      for(const tree of trees){if(Math.hypot(next.x-tree.x,next.y-tree.y)<.67)return true;}
-      // Benches, the well, barrels, rocks, the workbench, and the horses are solid world props.
+      // Separate stable: solid walls, open front aisle, and solid animals inside.
+      const stableDoor=Math.abs(next.x-stable.x)<.85&&next.y>stable.y+stable.d/2-1.1&&next.y<stable.y+stable.d/2+.45;
+      if(hitsRect(stable.x,stable.y,stable.w/2-.1,stable.d/2-.1)&&!stableDoor)return true;
+      if(distance(next,altar)<1.08)return true;
+      for(const tree of trees){if(Math.hypot(next.x-tree.x,next.y-tree.y)<.70)return true;}
       for(const d of decor){
         if(d.kind==="well"&&Math.hypot(next.x-d.x,next.y-d.y)<.62)return true;
-        if(d.kind==="bench"&&hitsRect(d.x,d.y,.48,.18))return true;
+        if(d.kind==="bench"&&hitsRect(d.x,d.y,.50,.22))return true;
         if(d.kind==="barrels"&&hitsRect(d.x,d.y,.42,.28))return true;
         if(d.kind==="rock"&&Math.hypot(next.x-d.x,next.y-d.y)<.42)return true;
-        if(d.kind==="bush"&&Math.hypot(next.x-d.x,next.y-d.y)<.46)return true;
-        if(d.kind==="sign"&&hitsRect(d.x,d.y,.18,.3))return true;
+        if(d.kind==="bush"&&Math.hypot(next.x-d.x,next.y-d.y)<.48)return true;
+        if(d.kind==="sign"&&hitsRect(d.x,d.y,.20,.32))return true;
       }
-      if(hitsRect(workbench.x,workbench.y,.68,.32))return true;
-      if(Math.hypot(next.x-6.6,next.y-11.9)<.24)return true; // Stable signpost
-      if(Math.hypot(next.x-7.3,next.y-11.8)<.4)return true; // Hay bale
-      for(const horse of horses){if(Math.hypot(next.x-horse.x,next.y-horse.y)<.62)return true;}
-      for(const lantern of lanterns){if(Math.hypot(next.x-lantern.x,next.y-lantern.y)<.2)return true;}
-      // Park furniture and the wandering villagers have their own small collision footprints.
-      if(hitsRect(park.x-.94,park.y+.64,.42,.18)||hitsRect(park.x+.94,park.y+.64,.42,.18))return true;
+      if(hitsRect(workbench.x,workbench.y,.72,.34))return true;
+      for(const horse of horses){if(Math.hypot(next.x-horse.x,next.y-horse.y)<.66)return true;}
+      for(const lantern of lanterns){if(Math.hypot(next.x-lantern.x,next.y-lantern.y)<.20)return true;}
+      // Park border colliders exactly match the drawn hedge rectangle. The west gate is the only opening.
+      const pl=park.x-park.w/2,pr=park.x+park.w/2,pt=park.y-park.h/2,pb=park.y+park.h/2;
+      const inY=next.y>pt&&next.y<pb,inX=next.x>pl&&next.x<pr;
+      const atWestGate=Math.abs(next.y-park.y)<park.gate/2;
+      if(Math.abs(next.x-pl)<.34&&inY&&!atWestGate)return true;
+      if(Math.abs(next.x-pr)<.34&&inY)return true;
+      if(Math.abs(next.y-pt)<.34&&inX)return true;
+      if(Math.abs(next.y-pb)<.34&&inX)return true;
+      // Park furniture and people use full-size footprints, so the player cannot walk through them.
+      for(const bx of [park.x-2.8,park.x+2.8])if(hitsRect(bx,park.y+1.2,.58,.30))return true;
       for(const visitor of parkVisitors){
-        let vx=visitor.x,vy=visitor.y;
-        if(visitor.kind==="walker"){vx+=Math.sin(state.now*.00028+visitor.phase)*.65;vy+=Math.cos(state.now*.00022+visitor.phase)*.35;}
-        if(Math.hypot(next.x-vx,next.y-vy)<.25)return true;
+        const vx=visitor.baseX+(visitor.kind==='walker'?Math.sin(state.now*.00022+visitor.phase)*.46:0);
+        const vy=visitor.baseY+(visitor.kind==='walker'?Math.cos(state.now*.00019+visitor.phase)*.30:0);
+        if(Math.hypot(next.x-vx,next.y-vy)<.34)return true;
       }
-      // Perimeter fence around the civic archive, with a gate in the south side.
-      const fx=40,fy=36.9,hw=4.0,hh=2.7;
-      if(Math.abs(next.x-(fx-hw))<.22&&Math.abs(next.y-fy)<hh)return true;
-      if(Math.abs(next.x-(fx+hw))<.22&&Math.abs(next.y-fy)<hh)return true;
-      if(Math.abs(next.y-(fy-hh))<.22&&Math.abs(next.x-fx)<hw)return true;
-      if(Math.abs(next.y-(fy+hh))<.22&&Math.abs(next.x-fx)>.72&&Math.abs(next.x-fx)<hw)return true;
+      // Fence around the Hall of Records is measured from the building's enclosure, not hard-coded elsewhere.
+      const fx=recordsEnclosure.x,fy=recordsEnclosure.y,hw=recordsEnclosure.halfW,hh=recordsEnclosure.halfH;
+      const left=fx-hw,right=fx+hw,top=fy-hh,bottom=fy+hh,gate=recordsEnclosure.gate;
+      if(Math.abs(next.x-left)<.26+radius&&next.y>top-radius&&next.y<bottom+radius)return true;
+      if(Math.abs(next.x-right)<.26+radius&&next.y>top-radius&&next.y<bottom+radius)return true;
+      if(Math.abs(next.y-top)<.26+radius&&next.x>left-radius&&next.x<right+radius)return true;
+      const inGate=Math.abs(next.x-fx)<gate/2;
+      if(Math.abs(next.y-bottom)<.26+radius&&next.x>left-radius&&next.x<right+radius&&!inGate)return true;
       return false;
     }
     const w=14,h=12;
-    if(next.x<1.0||next.y<1.0||next.x>w-1||next.y>h-1.0) return true;
+    if(next.x<1.0||next.y<1.0||next.x>w-1||next.y>h-1.0)return true;
     const room=rooms[state.activeRoom];
     for(const display of room.displays){if(distance(next,display)<.52)return true;}
     return false;
@@ -1401,13 +1560,16 @@
 
   function update(dt) {
     state.altarLift += (state.found.size*7-state.altarLift)*Math.min(1,dt*1.35);
+    if(state.speechBubble&&state.now>state.speechBubble.until)state.speechBubble=null;
     const k=state.keys;
     let dx=0,dy=0;
     if(state.scene==="overworld"){
-      if(k.ArrowUp||k.w||k.W){dy-=1;state.player.facing="up";}
-      if(k.ArrowDown||k.s||k.S){dy+=1;state.player.facing="down";}
-      if(k.ArrowLeft||k.a||k.A){dx-=1;state.player.facing="left";}
-      if(k.ArrowRight||k.d||k.D){dx+=1;state.player.facing="right";}
+      if(k.ArrowUp||k.w||k.W){dy-=1;}
+      if(k.ArrowDown||k.s||k.S){dy+=1;}
+      if(k.ArrowLeft||k.a||k.A){dx-=1;}
+      if(k.ArrowRight||k.d||k.D){dx+=1;}
+      if(Math.abs(dy)>Math.abs(dx))state.player.facing=dy<0?"up":"down";
+      else if(dx!==0)state.player.facing=dx<0?"left":"right";
       const moving=dx!==0||dy!==0;state.player.moving=moving;
       if(!moving)return;
       const len=Math.hypot(dx,dy);dx/=len;dy/=len;
