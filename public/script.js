@@ -32,7 +32,7 @@
     zoom: 1,
     player: { x: 42, y: 42, facing: "down", moving: false, walkTime: 0 },
     keys: Object.create(null),
-    found: new Set(JSON.parse(localStorage.getItem("rune-fragments") || "[]")),
+    found: new Set(JSON.parse(localStorage.getItem("rune-fragments-v7") || "[]")),
     altarLift: 0,
     handItem: null,
     popupTimer: 0,
@@ -46,9 +46,9 @@
 
   const houses = [
     { id: "workshop", title: "THE WORKSHOP", x: 17, y: 16.5, w: 8.6, d: 5.6, wall: "#62513f", roof: "#292a27", trim: "#c09a61", room: "workshop", style: "workshop", anchor: { x: 17, y: 20.25 } },
-    { id: "library", title: "THE LIBRARY", x: 67, y: 16.5, w: 12.2, d: 8.0, wall: "#77766c", roof: "#293437", trim: "#b8a47b", room: "library", style: "library", anchor: { x: 67, y: 21.45 } },
+    { id: "library", title: "THE LIBRARY", x: 67, y: 16.5, w: 17.2, d: 10.0, wall: "#77766c", roof: "#293437", trim: "#b8a47b", room: "library", style: "library", anchor: { x: 67, y: 22.45 } },
     { id: "guild", title: "THE GUILD HALL", x: 17, y: 54.5, w: 11.5, d: 7.5, wall: "#68665d", roof: "#292c30", trim: "#a99a7a", room: "guild", style: "guild", anchor: { x: 17, y: 59.2 } },
-    { id: "records", title: "HALL OF RECORDS", x: 67, y: 54.5, w: 11.5, d: 7.5, wall: "#88816e", roof: "#333735", trim: "#c4b184", room: "records", style: "records", anchor: { x: 67, y: 59.2 } }
+    { id: "records", title: "HALL OF RECORDS", x: 67, y: 54.5, w: 14.0, d: 8.5, wall: "#88816e", roof: "#333735", trim: "#c4b184", room: "records", style: "records", anchor: { x: 67, y: 59.7 } }
   ];
 
   const altar = { id: "altar", title: "THE OLD ALTAR", x: 42, y: 35 };
@@ -67,15 +67,20 @@
   });
 
   const pathSegments = [
-    {a:[42,42],b:[42,35],width:1.25},
-    {a:[42,35],b:[42,30],width:1.22},
-    {a:[42,30],b:[30,25],width:1.18}, {a:[30,25],b:[17,21.2],width:1.12},
-    {a:[42,30],b:[55,25],width:1.18}, {a:[55,25],b:[67,22.4],width:1.12},
-    {a:[42,42],b:[42,49],width:1.25},
-    {a:[42,49],b:[30,55],width:1.18}, {a:[30,55],b:[17,59.2],width:1.12},
-    {a:[42,49],b:[50,62],width:1.18}, {a:[50,62],b:[64,66.2],width:1.12}, {a:[64,66.2],b:[67,60.9],width:1.05},
-    {a:[67,22.4],b:[64.5,26],width:1.00}, {a:[64.5,26],b:[66,30],width:1.00},
-    {a:[21,20.5],b:[28,20.5],width:.82}, {a:[17,21.2],b:[12.5,21.6],width:.76},
+    {a:[42,42],b:[42,35],width:1.35},
+    {a:[42,35],b:[42,30],width:1.28},
+    {a:[42,30],b:[30,25],width:1.22}, {a:[30,25],b:[17,21.2],width:1.18},
+    {a:[42,30],b:[55,25],width:1.22}, {a:[55,25],b:[67,22.45],width:1.18},
+    {a:[42,42],b:[42,49],width:1.30},
+    {a:[42,49],b:[30,55],width:1.22}, {a:[30,55],b:[17,59.2],width:1.18},
+    {a:[42,49],b:[50,62],width:1.22}, {a:[50,62],b:[64,66.2],width:1.18},
+    {a:[64,66.2],b:[67,62.0],width:1.16}, {a:[67,62.0],b:[67,59.7],width:1.05},
+    {a:[67,22.45],b:[68.5,24.5],width:1.12}, {a:[68.5,24.5],b:[70.5,27.5],width:1.12},
+    {a:[70.5,27.5],b:[74.2,29.2],width:1.0},
+    {a:[74.2,29.2],b:[73.2,33.3],width:.88}, {a:[73.2,33.3],b:[80.5,33.3],width:.82},
+    {a:[21,20.5],b:[28,20.5],width:.82}, {a:[17,21.2],b:[12.5,21.6],width:.82},
+    {a:[17,20.5],b:[20.0,21.3],width:.78}, {a:[20.0,21.3],b:[20.8,23.0],width:.78},
+    {a:[20.8,23.0],b:[16.5,24.0],width:.72},
     {a:[42,35],b:[35,37],width:.9}, {a:[42,35],b:[49,37],width:.9}
   ];
 
@@ -89,9 +94,10 @@
       if(cottages.some(c=>Math.abs(x-c.x)<c.w/2+.7&&Math.abs(y-c.y)<c.d/2+.7))return;
       if(Math.hypot(x-altar.x,y-altar.y)<5.6)return;
       if(Math.abs(x-28.2)<4.8&&Math.abs(y-16.8)<3.8)return; // clear stable footprint
-      if(Math.abs(x-73)<8.2&&Math.abs(y-30)<6.2)return; // clear integrated reading garden
-      if(Math.abs(x-67)<8.5&&Math.abs(y-54.5)<7.3)return; // clear the entire archive courtyard
-      if(x>8.5&&x<22&&y>20.5&&y<26.2)return; // open maker's testing yard
+      if(Math.abs(x-72.0)<10.2&&Math.abs(y-29.8)<7.5)return; // keep the integrated garden open
+      if(Math.abs(x-67)<9.8&&Math.abs(y-54.5)<8.5)return; // clear civic courtyard
+      if(x>8.5&&x<22&&y>20.5&&y<27.0)return; // open maker's testing yard
+      if(Math.hypot(x-23.7,y-22.0)<1.3)return; // keep the windmill clear
       if(isTopPath(x,y))return;
       if(out.some(t=>Math.hypot(t.x-x,t.y-y)<1.15))return;
       out.push({x,y,variant:v,phase,sway:0});
@@ -119,7 +125,7 @@
     {x:26,y:27},{x:58,y:27},{x:26,y:53},{x:58,y:53},
     {x:17,y:25},{x:67,y:26},{x:17,y:51},{x:67,y:52},
     {x:30,y:61},{x:54,y:61},{x:74,y:24},{x:77,y:36},
-    {x:34,y:39},{x:50,y:39},{x:34,y:46},{x:50,y:46}
+    {x:34,y:39},{x:50,y:39},{x:34,y:46},{x:50,y:46},{x:19.3,y:22.6},{x:25.2,y:22.8},{x:68.5,y:25.5},{x:76.5,y:35.8}
   ];
 
   const decor = [
@@ -133,26 +139,33 @@
     {x:18.8,y:22.9,kind:"flowers",phase:3.4},{x:15.3,y:22.4,kind:"flowers",phase:4.4}
   ];
 
-  const stable = {x:28.2,y:16.8,w:7.6,d:5.4};
+  const stable = {x:28.2,y:16.8,w:6.6,d:4.8};
   const horses = [
-    {x:26.7,y:16.6,phase:0.4,lookAt:0},{x:29.4,y:16.6,phase:2.3,lookAt:0}
+    {x:26.8,y:17.25,phase:.4,coat:"#7b4a31",mane:"#241b18"},
+    {x:29.5,y:17.25,phase:2.3,coat:"#8d8a82",mane:"#34383a"}
   ];
   const worldItems = [
-    {id:"servo",x:9.3,y:22.7,name:"MICRO SERVO",kind:"servo",color:"#c6a36b"},
-    {id:"circuit",x:10.8,y:24.0,name:"CONTROL BOARD",kind:"circuit",color:"#719c80"},
-    {id:"rover",x:13.5,y:23.5,name:"TINY ROBOT",kind:"robot",color:"#8e9db4"},
-    {id:"gear",x:14.3,y:22.6,name:"BRASS GEAR",kind:"gear",color:"#c59a55"},
-    {id:"sensor",x:11.7,y:25.0,name:"DISTANCE SENSOR",kind:"sensor",color:"#8ba7a4"}
+    {id:"servo",x:10.2,y:22.9,name:"MICRO SERVO",kind:"servo",color:"#c6a36b"},
+    {id:"circuit",x:11.8,y:24.6,name:"CONTROL BOARD",kind:"circuit",color:"#719c80"},
+    {id:"rover",x:14.1,y:23.5,name:"TINY ROBOT",kind:"robot",color:"#8e9db4"},
+    {id:"gear",x:14.8,y:25.1,name:"BRASS GEAR",kind:"gear",color:"#c59a55"},
+    {id:"sensor",x:12.7,y:25.5,name:"DISTANCE SENSOR",kind:"sensor",color:"#8ba7a4"}
   ];
-  const workbench = {x:11.1,y:21.8};
-  const park = {x:73,y:30,w:14,h:10,gate:1.65};
+  const workbench = {x:20.25,y:21.45};
+  const sandbox = {x:12.6,y:24.2,w:8.2,d:3.7};
+  const windmill = {x:23.7,y:22.0};
+  const park = {x:72.0,y:29.8,w:18.0,h:13.0};
+  // Villagers roam the connected village paths. Readers remain seated in the library garden.
   const parkVisitors = [
-    {id:"gardener",x:70.3,y:28.4,baseX:70.3,baseY:28.4,phase:.3,kind:"walker",coat:"#596c5b",skin:"#c58c68",hair:"#332b25",line:"Have you heard of Aniket Patil? They say he can turn sketches into machines."},
-    {id:"reader",x:73.4,y:32.0,baseX:73.4,baseY:32.0,phase:2.2,kind:"reader",coat:"#6b5360",skin:"#d0a078",hair:"#42352c",line:"Aniket built a tiny robot arm. That's pretty cool."},
-    {id:"walker-east",x:76.1,y:28.2,baseX:76.1,baseY:28.2,phase:4.1,kind:"walker",coat:"#465b70",skin:"#b98160",hair:"#211f20",line:"The village says Aniket never gives up on a design."},
-    {id:"reader-south",x:75.4,y:33.0,baseX:75.4,baseY:33.0,phase:5.3,kind:"reader",coat:"#6f6748",skin:"#d1a27e",hair:"#6b4c36",line:"Good things happen when curiosity meets patience."}
+    {id:"gardener",x:55,y:25,phase:.3,kind:"walker",speed:.62,path:[[55,25],[67,22.45],[68.5,24.5],[70.5,27.5],[74.2,29.2],[73.2,33.3],[80.5,33.3],[73.2,33.3],[70.5,27.5],[55,25]],pathIndex:0,coat:"#596c5b",skin:"#c58c68",hair:"#332b25",line:"Have you heard of Aniket Patil? They say he can turn sketches into machines."},
+    {id:"courier",x:42,y:49,phase:2.2,kind:"walker",speed:.72,path:[[42,49],[30,55],[17,59.2],[30,55],[42,49],[50,62],[64,66.2],[67,62]],pathIndex:0,coat:"#6b5360",skin:"#d0a078",hair:"#42352c",line:"Aniket built a tiny robot arm. That's pretty cool."},
+    {id:"traveler",x:42,y:30,phase:4.1,kind:"walker",speed:.58,path:[[42,30],[30,25],[42,30],[55,25],[42,30]],pathIndex:0,coat:"#465b70",skin:"#b98160",hair:"#211f20",line:"The village says Aniket never gives up on a design."},
+    {id:"maker",x:20.4,y:23.1,phase:1.2,kind:"walker",speed:.46,path:[[20.4,23.1],[17,21.2],[12.5,21.6],[17,21.2],[20.4,23.1]],pathIndex:0,coat:"#6a6448",skin:"#d1a27e",hair:"#6b4c36",line:"Every good idea starts with a little tinkering."},
+    {id:"reader",x:68.7,y:32.8,phase:2.8,kind:"reader",coat:"#6b5360",skin:"#d0a078",hair:"#42352c",line:"Aniket built a tiny robot arm. That's pretty cool."},
+    {id:"reader-south",x:73.7,y:35.0,phase:5.3,kind:"reader",coat:"#6f6748",skin:"#d1a27e",hair:"#6b4c36",line:"Good things happen when curiosity meets patience."},
+    {id:"elder",x:66.5,y:34.5,phase:3.4,kind:"walker",speed:.42,path:[[66.5,34.5],[73.2,33.3],[80.5,33.3],[73.2,33.3],[74.2,29.2],[66.5,34.5]],pathIndex:0,coat:"#6e5646",skin:"#c58f70",hair:"#b4b0a0",line:"A village is built one thoughtful detail at a time."}
   ];
-  const recordsEnclosure = {x:67,y:54.5,halfW:7.4,halfH:6.35,gate:1.45};
+  const recordsEnclosure = {x:67,y:54.5,halfW:8.65,halfH:7.45,gate:2.35};
 
   const rooms = {
     workshop: {
@@ -231,8 +244,10 @@
   }
 
   function updateRuneUI() {
-    byId("quest-status").textContent = `RUNES ${state.found.size} / 4`;
+    byId("quest-status").textContent = `${state.found.size} / 4`;
     byId("rune-pips").querySelectorAll("i").forEach((pip,i) => pip.classList.toggle("found", i < state.found.size));
+    const task=byId("quest-task");
+    if(task) task.textContent = state.found.size===4 ? "NEW TASK: RETURN TO THE ALTAR" : "NEW TASK: DISCOVER THE FOUR RUNES";
     document.querySelectorAll("[data-rune]").forEach((row)=>{
       const key=row.dataset.rune;
       const unlocked=state.found.has(key);
@@ -247,7 +262,7 @@
   function addRune(roomId) {
     if (state.found.has(roomId)) return;
     state.found.add(roomId);
-    localStorage.setItem("rune-fragments",JSON.stringify([...state.found]));
+    localStorage.setItem("rune-fragments-v7",JSON.stringify([...state.found]));
     updateRuneUI();
   }
 
@@ -256,8 +271,8 @@
     const title = inside ? rooms[state.activeRoom].title : "THE FORGOTTEN WORKSHOP";
     byId("scene-title").textContent = title;
     byId("scene-label").textContent = inside ? `${title}  /  INTERIOR` : "THE ASHEN VILLAGE";
-    byId("footer-location").textContent = inside ? `${title} · INTERIOR` : "THE ASHEN VILLAGE";
-    byId("footer-note").textContent = inside ? "WALK UP TO A DISPLAY. PRESS E TO INSPECT." : "FOUR RUNES SLEEP IN THE VILLAGE. FIND THEM.";
+    const status=byId("hud-scene-mode");
+    if(status) status.textContent = inside ? "INSIDE" : "EXPLORING";
   }
 
   function beginGame() {
@@ -753,95 +768,143 @@
     const x=Math.round(house.x*TOP_TILE_W),y=Math.round(house.y*TOP_TILE_H);
     const w=(house.w||3)*TOP_TILE_W,h=(house.d||2.3)*TOP_TILE_H;
     const l=x-w/2,t=y-h/2,style=house.style||"cottage";
-    ctx.fillStyle='rgba(2,7,7,.55)';ctx.fillRect(l-18,t+18,w+36,h+38);
-    // Foundation and walls. Extra depth pixels make the buildings feel grounded.
-    ctx.fillStyle='#171d1b';ctx.fillRect(l+1,t+17,w-2,h+8);
-    ctx.fillStyle=house.wall||'#756b59';ctx.fillRect(l+7,t+13,w-14,h-4);
-    ctx.fillStyle='rgba(15,18,17,.48)';ctx.fillRect(l+8,t+h-23,w-16,20);
-    for(let yy=t+24;yy<t+h-26;yy+=23){
-      ctx.fillStyle='rgba(224,211,173,.11)';ctx.fillRect(l+11,yy,w-22,2);
-      ctx.fillStyle='rgba(9,13,12,.18)';ctx.fillRect(l+11,yy+11,w-22,2);
-    }
+    ctx.fillStyle='rgba(1,4,5,.58)';ctx.fillRect(l-22,t+22,w+44,h+42);
+    ctx.fillStyle='#171c1a';ctx.fillRect(l+3,t+20,w-6,h-8);
+    ctx.fillStyle=house.wall||'#756b59';ctx.fillRect(l+10,t+24,w-20,h-23);
+    // Foundation stones and timber framing are shared, but each landmark gets its own silhouette.
+    for(let xx=l+15;xx<l+w-12;xx+=30){ctx.fillStyle='#343a34';ctx.fillRect(xx,t+h-10,25,6);ctx.fillStyle='#8c8068';ctx.fillRect(xx+3,t+h-12,8,2);}
     if(style==="guild"){
-      // Roman basilica facade with a broken triangular pediment and tall stone columns.
-      ctx.fillStyle='#242a2b';ctx.fillRect(l-16,t-4,w+32,h*.42);
-      ctx.fillStyle='#565b56';ctx.fillRect(l-10,t+1,w+20,12);
-      for(let step=0;step<7;step++){
-        ctx.fillStyle=step%2?'#77796f':'#8d8978';
-        ctx.fillRect(x-w*.32+step*8,t-34+step*7,w*.64-step*16,8);
+      // The Guild Hall is an ancient order-house: cathedral-scale stonework without religious symbols.
+      ctx.fillStyle='#171d20';ctx.fillRect(l-22,t+4,w+44,h*.75);
+      ctx.fillStyle='#343d40';ctx.fillRect(l-14,t+9,w+28,h*.58);
+      ctx.fillStyle='#5e655e';ctx.fillRect(l-8,t+14,w+16,11);
+      // Tall crenellated side towers and slate spires.
+      for(const tx of [l+24,l+w-24]){
+        ctx.fillStyle='#20292b';ctx.fillRect(tx-22,t-46,44,h*.88);
+        ctx.fillStyle='#59615a';ctx.fillRect(tx-17,t-39,34,h*.82);
+        ctx.fillStyle='#252d30';ctx.fillRect(tx-25,t-54,50,13);
+        for(let i=0;i<5;i++){ctx.fillStyle=i%2?'#333e40':'#687068';ctx.fillRect(tx-22+i*11,t-68+(i<2?i*7:(4-i)*7),11,10);}
+        ctx.fillStyle='#9b9279';ctx.fillRect(tx-4,t-77,8,10);ctx.fillRect(tx-2,t-86,4,9);
       }
-      ctx.fillStyle='#aaa18a';ctx.fillRect(x-8,t-40,16,8);ctx.fillRect(x-4,t-47,8,7);
-      const cols=5;
+      // Long dark roof, ridges, and buttress shoulders.
+      ctx.fillStyle='#20292c';ctx.fillRect(l+42,t-19,w-84,42);
+      ctx.fillStyle='#414a4a';ctx.fillRect(l+50,t-25,w-100,10);
+      for(let i=0;i<8;i++){const xx=l+55+i*((w-110)/7);ctx.fillStyle='#657068';ctx.fillRect(xx,t-18,3,36);}
+      // Gothic pointed windows with amber stained glass.
+      const cols=7;
       for(let i=0;i<cols;i++){
-        const cx=l+30+i*((w-60)/(cols-1));
-        ctx.fillStyle='#252a29';ctx.fillRect(cx-9,t+10,18,h*.58+6);
-        ctx.fillStyle='#b3ad98';ctx.fillRect(cx-6,t+13,12,h*.56);
-        ctx.fillStyle='#d2c5a5';ctx.fillRect(cx-10,t+12,20,6);ctx.fillRect(cx-9,t+h*.56,18,6);
-        ctx.fillStyle='#59605a';ctx.fillRect(cx-2,t+20,3,h*.46);
+        const wx=l+42+i*((w-84)/(cols-1));
+        ctx.fillStyle='#171e20';ctx.fillRect(wx-12,t+35,24,68);ctx.fillRect(wx-8,t+23,16,18);
+        ctx.fillStyle=i%2?'#987b51':'#b49a66';ctx.fillRect(wx-7,t+42,14,51);
+        ctx.fillStyle='#263236';ctx.fillRect(wx-2,t+42,4,51);ctx.fillRect(wx-7,t+64,14,3);
       }
-      ctx.fillStyle='#171b1c';ctx.fillRect(x-23,t+h-48,46,48);
-      ctx.fillStyle='#8e826a';ctx.fillRect(x-18,t+h-45,36,4);ctx.fillRect(x-13,t+h-40,26,31);
-      ctx.fillStyle='#2a3030';ctx.fillRect(x-9,t+h-37,18,28);
-      ctx.fillStyle='#ae9470';ctx.fillRect(l+12,t+h-10,w-24,7);ctx.fillRect(l+19,t+h-3,w-38,5);
-      // Weathered cracks and missing blocks.
-      ctx.fillStyle='#333735';ctx.fillRect(l+20,t+40,5,19);ctx.fillRect(l+w-38,t+70,7,4);ctx.fillRect(x+25,t+4,12,5);
-      ctx.fillStyle='#a99a7b';ctx.fillRect(l+20,t+39,2,11);ctx.fillRect(l+w-39,t+69,4,2);
-      ctx.fillStyle='#33393a';ctx.fillRect(x-w*.28,t-4,18,8);ctx.fillRect(x+w*.21,t-13,9,9);
+      // Entry arch, buttresses, and guild crest.
+      ctx.fillStyle='#151b1d';ctx.fillRect(x-53,t+h-94,106,96);ctx.fillRect(x-39,t+h-110,78,24);
+      ctx.fillStyle='#7c7969';ctx.fillRect(x-47,t+h-91,94,90);ctx.fillRect(x-37,t+h-105,74,18);
+      ctx.fillStyle='#1b2426';ctx.fillRect(x-31,t+h-83,62,82);ctx.fillRect(x-22,t+h-96,44,20);
+      ctx.fillStyle='#bda574';ctx.fillRect(x-4,t+h-81,8,80);ctx.fillRect(x-15,t+h-60,30,4);
+      ctx.fillStyle='#b79b65';ctx.fillRect(x-17,t+3,34,26);ctx.fillStyle='#293b3b';ctx.fillRect(x-12,t+8,24,16);drawPixelCrest(x,t+18,.34);
+      for(const bx of [l+4,l+w-12]){ctx.fillStyle='#303a3a';ctx.fillRect(bx,t+45,18,h*.43);ctx.fillStyle='#888675';ctx.fillRect(bx+5,t+47,8,h*.40);}
+      ctx.fillStyle='#9a8e72';ctx.fillRect(l+7,t+h-11,w-14,7);
     }else if(style==="library"){
-      // A broad, multi-wing archive with a slate roof, dormers, and illuminated windows.
-      ctx.fillStyle='#242e30';ctx.fillRect(l-13,t+1,w+26,h*.52);
-      ctx.fillStyle='#344448';ctx.fillRect(l-8,t+5,w+16,h*.42);
-      ctx.fillStyle='#59645f';ctx.fillRect(l+3,t+10,w-6,8);
-      for(let yy=t+24;yy<t+h-27;yy+=13){
-        for(let xx=l+15;xx<l+w-10;xx+=22){
-          ctx.fillStyle='#171f20';ctx.fillRect(xx,yy,14,18);
-          ctx.fillStyle=(Math.floor(xx/22+yy/13)%3===0)?'#d6b976':'#798f83';ctx.fillRect(xx+3,yy+3,8,12);
-          ctx.fillStyle='#2e3430';ctx.fillRect(xx+6,yy+3,2,12);
+      // A civic-scale modern library: broad glass curtain wall, visible stacks, and a deep roof canopy.
+      ctx.fillStyle='#202a2d';ctx.fillRect(l-18,t+5,w+36,h*.82);
+      ctx.fillStyle='#46585a';ctx.fillRect(l-10,t+13,w+20,h*.66);
+      ctx.fillStyle='#27383a';ctx.fillRect(l+7,t+26,w-14,h*.53);
+      // Floor-to-ceiling window bays with shelves readable behind the glass.
+      for(let i=0;i<9;i++){
+        const wx=l+24+i*((w-48)/8);
+        ctx.fillStyle='#121d20';ctx.fillRect(wx-24,t+31,44,h*.49);
+        ctx.fillStyle=i%3===0?'#7e997f':'#a28a5d';ctx.fillRect(wx-20,t+36,36,h*.43);
+        ctx.fillStyle='#1b2a2b';ctx.fillRect(wx-15,t+44,4,h*.30);ctx.fillRect(wx-5,t+44,4,h*.30);ctx.fillRect(wx+6,t+44,4,h*.30);
+        ctx.fillStyle='#d7bb7d';ctx.fillRect(wx-20,t+36,36,3);
+        ctx.fillStyle='#243333';ctx.fillRect(wx-2,t+31,3,h*.49);
+      }
+      // Long roof lip and high clerestory windows.
+      ctx.fillStyle='#161f22';ctx.fillRect(l-24,t-15,w+48,30);
+      ctx.fillStyle='#6b7169';ctx.fillRect(l-17,t-17,w+34,7);
+      for(let xx=l+8;xx<l+w-5;xx+=31){ctx.fillStyle='#bca577';ctx.fillRect(xx,t-10,18,4);}
+      // Central library sign and large double entrance.
+      ctx.fillStyle='#1a2425';ctx.fillRect(x-100,t-43,200,25);ctx.strokeStyle='#bca77a';ctx.lineWidth=3;ctx.strokeRect(x-100,t-43,200,25);
+      ctx.fillStyle='#ead7a4';ctx.font='10px "Press Start 2P", monospace';ctx.textAlign='center';ctx.fillText('LIBRARY',x,t-27);
+      ctx.fillStyle='#161f21';ctx.fillRect(x-61,t+h-95,122,96);ctx.fillStyle='#b6a17a';ctx.fillRect(x-54,t+h-91,108,88);
+      ctx.fillStyle='#273b3d';ctx.fillRect(x-45,t+h-84,42,79);ctx.fillRect(x+3,t+h-84,42,79);
+      ctx.fillStyle='#d6c18e';ctx.fillRect(x-3,t+h-85,6,82);ctx.fillRect(x-42,t+h-48,84,4);
+      // Book emblems and stone stairs.
+      ctx.fillStyle='#a88b5b';ctx.fillRect(l+24,t+8,25,7);ctx.fillRect(l+w-49,t+8,25,7);
+      ctx.fillStyle='#d4c08f';ctx.fillRect(x-80,t+h-8,160,6);ctx.fillRect(x-67,t+h-2,134,5);
+    }else if(style==="records"){
+      // U.S. Capitol-inspired civic building: central rotunda and dome, balanced wings, and colonnade.
+      ctx.fillStyle='#55574f';ctx.fillRect(l-18,t+30,w+36,h*.52);
+      ctx.fillStyle='#92907e';ctx.fillRect(l-11,t+38,w+22,h*.44);
+      ctx.fillStyle='#65695f';ctx.fillRect(l+1,t+49,w-2,h*.39);
+      // Long east and west wings with regularly spaced windows.
+      for(const side of [-1,1]){
+        const wingX=x+side*w*.29;
+        ctx.fillStyle='#77796e';ctx.fillRect(wingX-w*.22,t+26,w*.42,h*.49);
+        ctx.fillStyle='#b1a78f';ctx.fillRect(wingX-w*.22,t+26,w*.42,8);
+        for(let i=0;i<5;i++){
+          const wx=wingX-w*.18+i*(w*.36/4);
+          ctx.fillStyle='#282e2b';ctx.fillRect(wx-8,t+53,16,35);
+          ctx.fillStyle='#d2bd8b';ctx.fillRect(wx-4,t+57,8,27);
         }
       }
-      ctx.fillStyle='#b3a47f';ctx.fillRect(x-36,t-10,72,14);ctx.fillRect(x-27,t-21,54,12);ctx.fillRect(x-16,t-32,32,12);
-      ctx.fillStyle='#202728';ctx.fillRect(x-20,t-18,40,32);ctx.fillStyle='#8d947e';ctx.fillRect(x-13,t-14,26,23);
-      ctx.fillStyle='#242d2b';ctx.fillRect(x-13,t+h-50,26,51);ctx.fillStyle='#d6bd83';ctx.fillRect(x-5,t+h-47,10,44);
-      ctx.fillStyle='#bba77d';ctx.fillRect(l+8,t+h-18,w-16,7);ctx.fillRect(l+18,t+h-11,w-36,5);
-      ctx.fillStyle='#7f897d';ctx.fillRect(l+12,t+18,4,6);ctx.fillRect(l+w-17,t+18,4,6);
-    }else if(style==="records"){
-      // Civic records office: symmetrical stonework, dome, portico, and fenced grounds.
-      ctx.fillStyle='#4c504b';ctx.fillRect(l-12,t+10,w+24,h*.56);
-      ctx.fillStyle='#9a927d';ctx.fillRect(l-5,t+15,w+10,10);
-      ctx.fillStyle='#73776d';ctx.fillRect(l+2,t+24,w-4,h*.44);
-      ctx.fillStyle='#252b29';ctx.fillRect(x-w*.25,t-15,w*.5,42);
-      for(let i=0;i<7;i++){ctx.fillStyle=i%2?'#918b78':'#aaa18b';ctx.fillRect(x-54+i*18,t-29+(i<3?i*5:(6-i)*5),18,8);}
-      ctx.fillStyle='#b0a68e';ctx.fillRect(x-42,t-43,84,13);ctx.fillRect(x-30,t-51,60,10);ctx.fillRect(x-12,t-57,24,8);
-      for(let i=0;i<6;i++){
-        const cx=l+25+i*((w-50)/5);
-        ctx.fillStyle='#2d302e';ctx.fillRect(cx-7,t+33,14,h*.39+4);
-        ctx.fillStyle='#c4b99c';ctx.fillRect(cx-4,t+34,8,h*.39);
-        ctx.fillStyle='#e0d2b0';ctx.fillRect(cx-8,t+31,16,5);
+      // Central rotunda with a stepped white dome and lantern cupola.
+      ctx.fillStyle='#3b4140';ctx.fillRect(x-112,t+14,224,h*.54);
+      ctx.fillStyle='#b0a991';ctx.fillRect(x-104,t+17,208,12);
+      ctx.fillStyle='#777b72';ctx.fillRect(x-96,t+29,192,h*.42);
+      for(let i=0;i<8;i++){
+        const colX=x-84+i*24;
+        ctx.fillStyle='#363c39';ctx.fillRect(colX-7,t+53,14,h*.30);
+        ctx.fillStyle='#d0c5aa';ctx.fillRect(colX-4,t+55,8,h*.28);
+        ctx.fillStyle='#eee1c3';ctx.fillRect(colX-9,t+51,18,5);
       }
-      ctx.fillStyle='#1e2423';ctx.fillRect(x-21,t+h-44,42,45);ctx.fillStyle='#8a7d62';ctx.fillRect(x-16,t+h-41,32,40);
-      ctx.fillStyle='#202725';ctx.fillRect(x-9,t+h-36,18,35);
-      ctx.fillStyle='#c8b98e';ctx.fillRect(l+8,t+h-9,w-16,6);ctx.fillRect(l+16,t+h-3,w-32,5);
-      ctx.fillStyle='#d5c7a4';ctx.fillRect(x-40,t+3,80,4);
+      // Dome rises in broad pixel tiers, then narrows to the lantern.
+      ctx.fillStyle='#333a39';ctx.fillRect(x-94,t+8,188,24);
+      ctx.fillStyle='#c0b8a2';ctx.fillRect(x-88,t+3,176,16);
+      ctx.fillStyle='#a7a18f';ctx.fillRect(x-78,t-11,156,18);
+      ctx.fillStyle='#d0c8b4';ctx.fillRect(x-66,t-27,132,20);
+      ctx.fillStyle='#b6b09f';ctx.fillRect(x-51,t-43,102,20);
+      ctx.fillStyle='#d5ceb9';ctx.fillRect(x-34,t-58,68,18);
+      ctx.fillStyle='#aaa58f';ctx.fillRect(x-19,t-72,38,17);
+      ctx.fillStyle='#ddd4bf';ctx.fillRect(x-10,t-85,20,16);
+      ctx.fillStyle='#575e58';ctx.fillRect(x-4,t-102,8,19);ctx.fillStyle='#d8cda9';ctx.fillRect(x-12,t-105,24,5);
+      ctx.fillStyle='#202927';ctx.fillRect(x-42,t+h-84,84,86);
+      ctx.fillStyle='#c7b999';ctx.fillRect(x-34,t+h-80,68,79);
+      ctx.fillStyle='#232a29';ctx.fillRect(x-25,t+h-73,50,72);
+      ctx.fillStyle='#bda879';ctx.fillRect(x-5,t+h-73,10,72);
+      ctx.fillStyle='#d2c4a0';ctx.fillRect(l+4,t+h-10,w-8,7);ctx.fillRect(l+20,t+h-3,w-40,5);
+      // Broad portico and flagpole silhouette.
+      ctx.fillStyle='#343b38';ctx.fillRect(x-130,t+35,260,18);ctx.fillStyle='#c6bda4';ctx.fillRect(x-125,t+34,250,6);
+      for(let i=0;i<9;i++){const cx=x-112+i*28;ctx.fillStyle='#393f3b';ctx.fillRect(cx-6,t+55,12,h*.31);ctx.fillStyle='#e2d7bc';ctx.fillRect(cx-4,t+57,8,h*.29);}
+      ctx.fillStyle='#b3a98d';ctx.fillRect(x-132,t+h-13,264,7);ctx.fillRect(x-114,t+h-6,228,5);
     }else if(style==="workshop"){
-      // A broad timber-and-stone maker's shed with a visible open work bay.
-      ctx.fillStyle='#1a201e';ctx.fillRect(l-17,t+5,w+34,h-4);
-      ctx.fillStyle='#55483a';ctx.fillRect(l-8,t+12,w+16,h-18);
-      ctx.fillStyle='#786044';ctx.fillRect(l+4,t+19,w-8,h-28);
-      // Heavy roof overhang, layered shingles, and exposed cross-bracing.
-      ctx.fillStyle='#171e1c';ctx.fillRect(l-22,t-22,w+44,24);
-      ctx.fillStyle=house.roof||'#292a27';ctx.fillRect(l-17,t-28,w+34,20);
-      ctx.fillStyle='#51483b';ctx.fillRect(l-10,t-34,w+20,8);
-      for(let xx=l-12;xx<l+w+12;xx+=16){ctx.fillStyle=xx%2?'#76634a':'#4c4033';ctx.fillRect(xx,t-24,11,5);ctx.fillStyle='rgba(214,184,128,.20)';ctx.fillRect(xx+2,t-31,7,3);}
-      // Broad double doors and side tool windows.
-      ctx.fillStyle='#1c211f';ctx.fillRect(x-52,t+h-83,104,75);
-      ctx.fillStyle='#6d5237';ctx.fillRect(x-46,t+h-78,92,67);
-      ctx.fillStyle='#322a23';ctx.fillRect(x-3,t+h-77,6,65);
-      for(let xx of [x-36,x+29]){ctx.fillStyle='#241f1a';ctx.fillRect(xx-10,t+47,20,25);ctx.fillStyle='#d4aa62';ctx.fillRect(xx-7,t+50,14,19);ctx.fillStyle='#f0ca7b';ctx.fillRect(xx-3,t+53,6,13);}
-      ctx.fillStyle='#b9925c';ctx.fillRect(l+8,t+8,7,h-26);ctx.fillRect(l+w-15,t+8,7,h-26);
-      ctx.fillStyle='#d1b17b';ctx.fillRect(l+4,t+7,w-8,6);ctx.fillRect(l+4,t+h-14,w-8,6);
-      // Chiselled stone foundation and small roof vents.
-      for(let xx=l+10;xx<l+w-5;xx+=22){ctx.fillStyle='#393d36';ctx.fillRect(xx,t+h-7,17,4);ctx.fillStyle='#9a7950';ctx.fillRect(xx+4,t+h-9,5,2);}
-      ctx.fillStyle='#d5b978';ctx.fillRect(x-9,t-8,18,5);ctx.fillRect(x-5,t-15,10,7);
+      // A cozy hobbit-like craft cottage, built into a mossy earth bank.
+      ctx.fillStyle='#253326';ctx.fillRect(l-20,t+17,w+40,h-10);
+      ctx.fillStyle='#596247';ctx.fillRect(l-12,t+20,w+24,h-28);
+      ctx.fillStyle='#846d4c';ctx.fillRect(l+8,t+34,w-16,h-50);
+      ctx.fillStyle='#473b2d';ctx.fillRect(l+15,t+40,w-30,h-57);
+      // Turf roof, rounded earth mound, layered sod and scattered moss pixels.
+      ctx.fillStyle='#18271e';ctx.fillRect(l-27,t-12,w+54,46);
+      ctx.fillStyle='#29472d';ctx.fillRect(l-20,t-23,w+40,25);
+      ctx.fillStyle='#3e6039';ctx.fillRect(l-12,t-31,w+24,14);
+      for(let i=0;i<34;i++){
+        const mx=l-12+((i*47)%(w+20)),my=t-29+((i*13)%12);
+        ctx.fillStyle=i%3?'#70854d':'#98a85c';ctx.fillRect(mx,my,5+(i%4),3);
+      }
+      // Dark exposed beams and stones around the facade.
+      for(let xx=l+8;xx<l+w-7;xx+=42){ctx.fillStyle='#40392c';ctx.fillRect(xx,t+30,7,h-43);ctx.fillStyle='#b08b58';ctx.fillRect(xx+2,t+35,2,h-55);}
+      ctx.fillStyle='#59624b';ctx.fillRect(l-5,t+h-20,w+10,11);
+      for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#777d5a':'#8d875d';ctx.fillRect(l+i*(w/8),t+h-17,18,7);}
+      // Round porthole windows with warm glass.
+      for(const wx of [x-w*.30,x+w*.30]){
+        ctx.fillStyle='#201d18';ctx.fillRect(wx-17,t+h-82,34,34);ctx.fillRect(wx-11,t+h-88,22,6);
+        ctx.fillStyle='#ba9458';ctx.fillRect(wx-12,t+h-77,24,24);ctx.fillStyle='#f3d18a';ctx.fillRect(wx-7,t+h-72,14,14);
+        ctx.fillStyle='#4b3b29';ctx.fillRect(wx-2,t+h-82,4,34);ctx.fillRect(wx-15,t+h-67,30,4);
+      }
+      // A little chimney and overgrown vine pixels.
+      ctx.fillStyle='#4a4035';ctx.fillRect(l+w-73,t-47,25,35);ctx.fillStyle='#8c7654';ctx.fillRect(l+w-78,t-52,35,7);
+      ctx.fillStyle='#557044';ctx.fillRect(l+15,t+4,8,35);ctx.fillRect(l+23,t+16,18,5);ctx.fillRect(l+w-29,t+7,7,37);
     }else{
       // Small village cottages have uneven timber beams and patched slate roofs.
       ctx.fillStyle='#292b25';ctx.fillRect(l-7,t+7,w+14,h-12);
@@ -852,98 +915,136 @@
       ctx.fillStyle='#211f1d';ctx.fillRect(x-12,t+h-34,24,34);ctx.fillStyle='#8a6541';ctx.fillRect(x-8,t+h-31,16,30);
       ctx.fillStyle='#b5a17a';ctx.fillRect(l+7,t+h-8,w-14,5);
     }
-    // All entrances share one generous, player-sized doorway and centered approach.
-    const doorW=86,doorH=94,doorY=t+h-doorH+2;
-    ctx.fillStyle='#141918';ctx.fillRect(x-doorW/2-5,doorY-4,doorW+10,doorH+5);
+    // One consistent, player-sized threshold for every landmark.
+    const doorW=94,doorH=104,doorY=t+h-doorH+2;
+    ctx.fillStyle='#111715';ctx.fillRect(x-doorW/2-7,doorY-6,doorW+14,doorH+8);
     ctx.fillStyle='#76583c';ctx.fillRect(x-doorW/2,doorY,doorW,doorH);
-    ctx.fillStyle='#181e1b';ctx.fillRect(x-doorW/2+7,doorY+6,doorW-14,doorH-6);
-    ctx.fillStyle='#342b22';ctx.fillRect(x-3,doorY+8,6,doorH-8);
-    ctx.fillStyle='#d6b36f';ctx.fillRect(x+doorW/2-15,doorY+doorH*.53,4,5);
-    ctx.fillStyle='#b99b66';ctx.fillRect(x-doorW/2-5,doorY-4,doorW+10,5);
-    // Aged stone steps and doorstep.
-    ctx.fillStyle='#242a26';ctx.fillRect(x-48,t+h+3,96,7);ctx.fillStyle='#958a71';ctx.fillRect(x-43,t+h+4,86,5);ctx.fillRect(x-34,t+h+10,68,4);
-    // Window lamps flicker as warm pixels.
-    if(style!=="guild"&&style!=="stable"){
-      const winY=t+h-49;
-      ctx.fillStyle='#171e1a';ctx.fillRect(l+20,winY,18,19);ctx.fillRect(l+w-38,winY,18,19);
-      ctx.fillStyle='#b58b4f';ctx.fillRect(l+23,winY+3,12,13);ctx.fillRect(l+w-35,winY+3,12,13);
-      ctx.fillStyle='#f0c77c';ctx.fillRect(l+27,winY+5,4,8);ctx.fillRect(l+w-31,winY+5,4,8);
+    ctx.fillStyle='#18201d';ctx.fillRect(x-doorW/2+8,doorY+7,doorW-16,doorH-7);
+    ctx.fillStyle='#332a22';ctx.fillRect(x-3,doorY+8,6,doorH-8);
+    ctx.fillStyle='#d6b36f';ctx.fillRect(x+doorW/2-17,doorY+doorH*.53,5,6);
+    ctx.fillStyle='#b99b66';ctx.fillRect(x-doorW/2-7,doorY-6,doorW+14,6);
+    // Hobbit workshop's requested window to the right of the main door.
+    if(style==="workshop"){
+      const wx=x+82,wy=doorY+18;
+      ctx.fillStyle='#201b17';ctx.fillRect(wx-19,wy-18,38,38);ctx.fillStyle='#b1874e';ctx.fillRect(wx-14,wy-13,28,28);
+      ctx.fillStyle='#f2d08a';ctx.fillRect(wx-9,wy-8,18,18);ctx.fillStyle='#473725';ctx.fillRect(wx-2,wy-13,4,28);ctx.fillRect(wx-14,wy-1,28,4);
     }
+    // Broad stone doorstep sized to the same entrance on every building.
+    ctx.fillStyle='#242a26';ctx.fillRect(x-55,t+h+3,110,8);ctx.fillStyle='#958a71';ctx.fillRect(x-49,t+h+4,98,5);ctx.fillRect(x-38,t+h+11,76,5);
     const label=house.label||house.title.replace('THE ','');
-    ctx.fillStyle='#111714';ctx.fillRect(x-75,t-72,150,17);ctx.strokeStyle=house.trim||'#b99b66';ctx.lineWidth=2;ctx.strokeRect(x-75,t-72,150,17);
-    ctx.fillStyle='#dfc58c';ctx.font='8px "Press Start 2P", monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label.length>17?label.slice(0,16):label,x,t-63);
+    ctx.fillStyle='#111714';ctx.fillRect(x-82,t-113,164,18);ctx.strokeStyle=house.trim||'#b99b66';ctx.lineWidth=2;ctx.strokeRect(x-82,t-113,164,18);
+    ctx.fillStyle='#dfc58c';ctx.font='8px "Press Start 2P", monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label.length>18?label.slice(0,17):label,x,t-104);
   }
 
   function drawHorse(horse,time){
     const p=topPoint(horse.x,horse.y),x=p.x,y=p.y;
-    const cycle=(time/1000+horse.phase)%5.8;
-    const look=cycle>3.2?Math.sin((cycle-3.2)*1.3):0;
-    const nod=state.reducedMotion?0:Math.round(Math.sin(time*.002+horse.phase)*1.2);
-    ctx.fillStyle='rgba(4,7,6,.38)';ctx.fillRect(x-26,y+8,54,8);
-    ctx.fillStyle='#34241d';ctx.fillRect(x-18,y-4,9,19);ctx.fillRect(x+8,y-4,9,19);
-    ctx.fillStyle='#4a3328';ctx.fillRect(x-20,y-20,40,26);ctx.fillRect(x-24,y-15,48,17);
-    ctx.fillStyle='#76513a';ctx.fillRect(x-14,y-24,31,24);ctx.fillRect(x-8,y-29,21,12);
-    ctx.fillStyle='#8a6344';ctx.fillRect(x-12,y-22,25,6);ctx.fillRect(x-18,y-12,33,5);
-    // Head looks around every few seconds, then settles back into an idle pose.
-    const hx=x+17+Math.round(look*5),hy=y-25+nod;
-    ctx.fillStyle='#4d3528';ctx.fillRect(hx-3,hy-7,12,20);ctx.fillRect(hx+3,hy+7,9,8);
-    ctx.fillStyle='#8a6344';ctx.fillRect(hx,hy-4,9,10);ctx.fillStyle='#201918';ctx.fillRect(hx+6,hy,3,3);
-    ctx.fillStyle='#29201c';ctx.fillRect(hx-1,hy-13,3,8);ctx.fillRect(hx+6,hy-12,3,7);
-    ctx.fillStyle='#241b18';ctx.fillRect(x-20,y-23,8,3);ctx.fillRect(x-16,y-27,9,5);
-    ctx.fillStyle='#b48b5c';ctx.fillRect(x-14,y-21,12,2);
+    const breath=state.reducedMotion?0:Math.round(Math.sin(time*.0015+horse.phase)*1.2);
+    const look=(time/1000+horse.phase)%6.4>4.1?Math.sin((time/1000+horse.phase-4.1)*1.25):0;
+    const headX=x+Math.round(look*4),headY=y+17+breath;
+    const coat=horse.coat||'#7b4a31',mane=horse.mane||'#241b18';
+    ctx.fillStyle='rgba(2,4,4,.50)';ctx.fillRect(x-27,y+20,54,8);
+    // Four legs with visible joints and hooves.
+    ctx.fillStyle=coat;ctx.fillRect(x-18,y-1,8,27);ctx.fillRect(x+10,y-1,8,27);
+    ctx.fillRect(x-16,y+5,7,23);ctx.fillRect(x+9,y+5,7,23);
+    ctx.fillStyle='#211b18';ctx.fillRect(x-19,y+24,10,5);ctx.fillRect(x+9,y+24,10,5);
+    // Broad barrel, haunches and shoulders build a recognizable equine silhouette.
+    ctx.fillStyle='#181716';ctx.fillRect(x-22,y-19,44,34);
+    ctx.fillStyle=coat;ctx.fillRect(x-19,y-18,38,30);ctx.fillRect(x-24,y-12,9,18);ctx.fillRect(x+15,y-12,9,18);
+    ctx.fillStyle=horse.coat==='#8d8a82'?'#a6a39a':'#96603d';ctx.fillRect(x-14,y-18,25,7);ctx.fillRect(x-10,y+5,20,5);
+    // Neck slopes forward toward the camera, with a heavy pixel mane.
+    ctx.fillStyle='#181716';ctx.fillRect(x-12,y-5,24,29);ctx.fillRect(x-9,y+3,23,25);
+    ctx.fillStyle=coat;ctx.fillRect(x-9,y-4,18,25);ctx.fillRect(x-7,y+5,20,17);
+    ctx.fillStyle=mane;ctx.fillRect(x-9,y-8,7,26);ctx.fillRect(x-7,y+7,7,16);ctx.fillRect(x-12,y+14,8,10);
+    // Forward-facing head, ears, eyes, muzzle and a small blaze.
+    ctx.fillStyle='#171514';ctx.fillRect(headX-12,headY-13,24,25);ctx.fillRect(headX-9,headY-20,6,10);ctx.fillRect(headX+3,headY-20,6,10);
+    ctx.fillStyle=coat;ctx.fillRect(headX-9,headY-12,18,21);ctx.fillRect(headX-7,headY+4,14,8);
+    ctx.fillStyle=mane;ctx.fillRect(headX-9,headY-14,18,6);ctx.fillRect(headX-12,headY-8,5,16);
+    ctx.fillStyle='#f0dfbf';ctx.fillRect(headX-2,headY-10,4,13);
+    ctx.fillStyle='#151719';ctx.fillRect(headX-8,headY-5,3,3);ctx.fillRect(headX+5,headY-5,3,3);
+    ctx.fillStyle='#2b201c';ctx.fillRect(headX-5,headY+8,10,4);ctx.fillStyle='#b68b6c';ctx.fillRect(headX-3,headY+8,6,2);
+    // A quiet ear flick and head turn every few seconds.
+    if(!state.reducedMotion&&Math.sin(time*.003+horse.phase)>.94){ctx.fillStyle='#a88a6b';ctx.fillRect(headX-9,headY-22,4,3);}
   }
   function drawWorkbench(){
     const p=topPoint(workbench.x,workbench.y),x=p.x,y=p.y;
-    ctx.fillStyle='rgba(3,7,6,.48)';ctx.fillRect(x-49,y+10,100,10);
-    ctx.fillStyle='#35251d';ctx.fillRect(x-42,y-8,84,11);ctx.fillRect(x-34,y+2,8,21);ctx.fillRect(x+25,y+2,8,21);
-    ctx.fillStyle='#88613c';ctx.fillRect(x-47,y-17,94,11);ctx.fillStyle='#c09a60';ctx.fillRect(x-42,y-15,84,3);
-    // Hammer, calipers, small vice, and scattered stone blanks.
-    ctx.fillStyle='#343b3a';ctx.fillRect(x-28,y-26,19,8);ctx.fillStyle='#b9b7a8';ctx.fillRect(x-22,y-31,5,17);
-    ctx.fillStyle='#98754b';ctx.fillRect(x+2,y-29,5,18);ctx.fillRect(x-4,y-30,17,5);
-    ctx.fillStyle='#252b2b';ctx.fillRect(x+23,y-25,13,10);ctx.fillStyle='#8b9994';ctx.fillRect(x+25,y-28,9,4);
-    const bits=[[-79,17,'#6d716b'],[-62,28,'#8a887a'],[61,22,'#6d716b'],[79,13,'#9d917a'],[-34,33,'#777b70']];
-    for(const [bx,by,c] of bits){ctx.fillStyle='#1b201e';ctx.fillRect(x+bx-5,y+by+2,13,5);ctx.fillStyle=c;ctx.fillRect(x+bx-6,y+by-4,12,7);ctx.fillRect(x+bx-2,y+by-7,6,4);}
+    ctx.fillStyle='rgba(3,7,6,.52)';ctx.fillRect(x-55,y+14,112,11);
+    ctx.fillStyle='#30231b';ctx.fillRect(x-48,y-7,96,14);ctx.fillRect(x-39,y+6,9,27);ctx.fillRect(x+30,y+6,9,27);
+    ctx.fillStyle='#8b6038';ctx.fillRect(x-53,y-20,106,14);ctx.fillStyle='#d1a96c';ctx.fillRect(x-47,y-18,94,4);
+    // Carpenter's vise and hand tools laid out on the bench.
+    ctx.fillStyle='#303b39';ctx.fillRect(x-34,y-31,23,10);ctx.fillStyle='#bfc3b4';ctx.fillRect(x-26,y-39,5,23);ctx.fillRect(x-38,y-34,14,5);
+    ctx.fillStyle='#8d6841';ctx.fillRect(x-3,y-34,6,23);ctx.fillRect(x-12,y-36,24,6);
+    ctx.fillStyle='#596b6b';ctx.fillRect(x+18,y-31,18,12);ctx.fillStyle='#c3c8b7';ctx.fillRect(x+22,y-36,10,5);
+    ctx.fillStyle='#c5a26a';ctx.fillRect(x+38,y-25,9,4);ctx.fillRect(x+41,y-31,3,16);
+    // A brighter Minecraft-like hanging lantern on the bench corner.
+    ctx.fillStyle='#302a20';ctx.fillRect(x+54,y-28,4,30);ctx.fillStyle='#9a7545';ctx.fillRect(x+48,y-39,16,14);
+    ctx.fillStyle='#fff0b0';ctx.fillRect(x+52,y-35,8,7);ctx.fillStyle='rgba(255,195,89,.18)';ctx.fillRect(x+40,y-48,32,31);
+    for(const [bx,by,c] of [[-73,23,'#6d716b'],[-57,31,'#8a887a'],[68,23,'#6d716b'],[83,14,'#9d917a'],[-28,37,'#777b70']]){
+      ctx.fillStyle='#1b201e';ctx.fillRect(x+bx-5,y+by+2,13,5);ctx.fillStyle=c;ctx.fillRect(x+bx-6,y+by-4,12,7);ctx.fillRect(x+bx-2,y+by-7,6,4);
+    }
+  }
+  function drawWorkshopSandbox(time){
+    const x=sandbox.x*TOP_TILE_W,y=sandbox.y*TOP_TILE_H,w=sandbox.w*TOP_TILE_W,h=sandbox.d*TOP_TILE_H,l=x-w/2,t=y-h/2,r=x+w/2,b=y+h/2;
+    ctx.fillStyle='rgba(1,4,4,.45)';ctx.fillRect(l-6,t+8,w+12,h+12);
+    ctx.fillStyle='#3a352c';ctx.fillRect(l,t,w,h);
+    ctx.fillStyle='#655a43';ctx.fillRect(l+8,t+7,w-16,h-14);
+    for(let i=0;i<74;i++){
+      const px=l+14+hashNoise(i,3,17)*(w-28),py=t+12+hashNoise(6,i,29)*(h-24);
+      ctx.fillStyle=i%3?'#89806a':'#b09b70';ctx.fillRect(px,py,3+(i%3),2+(i%2));
+    }
+    // Low timber lips on three sides make this read as a deliberately placed test tray.
+    ctx.fillStyle='#241e18';ctx.fillRect(l,t,w,7);ctx.fillRect(l,t,7,h);ctx.fillRect(r-7,t,7,h);
+    ctx.fillStyle='#a37b49';ctx.fillRect(l+5,t+2,w-10,3);ctx.fillRect(l+3,t+7,3,h-12);ctx.fillRect(r-6,t+7,3,h-12);
+    ctx.fillStyle='#d0b17a';ctx.fillRect(l+16,t+13,34,4);ctx.fillRect(r-62,b-18,43,4);
+  }
+  function drawWorkshopWindmill(time){
+    const p=topPoint(windmill.x,windmill.y),x=p.x,y=p.y;
+    ctx.fillStyle='rgba(2,4,4,.42)';ctx.fillRect(x-18,y+8,36,7);
+    ctx.fillStyle='#302a22';ctx.fillRect(x-7,y-76,14,84);ctx.fillStyle='#8b7654';ctx.fillRect(x-4,y-73,5,75);
+    ctx.fillStyle='#514434';ctx.fillRect(x-16,y-62,32,6);ctx.fillRect(x-13,y-32,26,6);
+    const angle=state.reducedMotion?0:time*.00020;
+    ctx.save();ctx.translate(x,y-78);ctx.rotate(angle);
+    for(let i=0;i<4;i++){
+      ctx.rotate(Math.PI/2);ctx.fillStyle='#211f1b';ctx.fillRect(-5,-57,10,53);ctx.fillRect(-10,-57,20,8);
+      ctx.fillStyle='#a8895b';ctx.fillRect(-3,-53,6,43);ctx.fillStyle='#d0b681';ctx.fillRect(-2,-49,3,33);
+    }
+    ctx.restore();ctx.fillStyle='#171a19';ctx.fillRect(x-9,y-87,18,18);ctx.fillStyle='#d0b681';ctx.fillRect(x-5,y-83,10,10);ctx.fillStyle='#f2dda5';ctx.fillRect(x-2,y-80,4,4);
   }
   function drawWorkshopTrinkets(){
-    worldItems.forEach((item,i)=>{
+    worldItems.forEach(item=>{
       const p=topPoint(item.x,item.y),x=p.x,y=p.y;
-      ctx.fillStyle='rgba(1,5,5,.38)';ctx.fillRect(x-10,y+4,22,4);
-      ctx.fillStyle=item.color;ctx.fillRect(x-8,y-8,16,10);
-      ctx.fillStyle='#20282a';ctx.fillRect(x-10,y-10,20,3);
-      if(item.kind==='servo'){ctx.fillStyle='#dad3c0';ctx.fillRect(x-4,y-13,8,5);ctx.fillStyle='#64696a';ctx.fillRect(x-3,y-4,6,4);}
-      if(item.kind==='circuit'){ctx.fillStyle='#e3c77a';ctx.fillRect(x-5,y-6,3,3);ctx.fillRect(x+2,y-2,3,3);ctx.fillStyle='#c4d6bb';ctx.fillRect(x-1,y-11,2,4);}
-      if(item.kind==='robot'){ctx.fillStyle='#d9e1da';ctx.fillRect(x-4,y-13,8,7);ctx.fillStyle='#a34a42';ctx.fillRect(x-2,y-11,2,2);ctx.fillRect(x+1,y-11,2,2);}
-      if(item.kind==='gear'){ctx.fillStyle='#f0d28c';ctx.fillRect(x-3,y-7,6,7);ctx.fillRect(x-8,y-4,16,3);}
+      ctx.fillStyle='rgba(1,5,5,.38)';ctx.fillRect(x-11,y+5,23,4);
+      ctx.fillStyle=item.color;ctx.fillRect(x-9,y-9,18,13);ctx.fillStyle='#20282a';ctx.fillRect(x-11,y-12,22,4);
+      if(item.kind==='servo'){ctx.fillStyle='#e1dac9';ctx.fillRect(x-5,y-17,10,6);ctx.fillStyle='#64696a';ctx.fillRect(x-4,y-4,8,5);ctx.fillStyle='#d5b46c';ctx.fillRect(x-2,y-20,4,4);}
+      if(item.kind==='circuit'){ctx.fillStyle='#e3c77a';ctx.fillRect(x-6,y-6,3,3);ctx.fillRect(x+3,y-2,3,3);ctx.fillStyle='#c4d6bb';ctx.fillRect(x-1,y-14,3,5);}
+      if(item.kind==='robot'){ctx.fillStyle='#d9e1da';ctx.fillRect(x-6,y-16,12,9);ctx.fillStyle='#a34a42';ctx.fillRect(x-3,y-13,2,2);ctx.fillRect(x+2,y-13,2,2);ctx.fillStyle='#293d49';ctx.fillRect(x-10,y-4,20,4);}
+      if(item.kind==='gear'){ctx.fillStyle='#f0d28c';ctx.fillRect(x-4,y-8,8,8);ctx.fillRect(x-10,y-5,20,4);ctx.fillRect(x-2,y-13,4,4);}
+      if(item.kind==='sensor'){ctx.fillStyle='#d7e1da';ctx.fillRect(x-8,y-15,16,9);ctx.fillStyle='#8ad4cb';ctx.fillRect(x-5,y-13,4,4);ctx.fillRect(x+2,y-13,4,4);}
     });
   }
   function drawWorkshopStable(time){
     const x=stable.x*TOP_TILE_W,y=stable.y*TOP_TILE_H,w=stable.w*TOP_TILE_W,h=stable.d*TOP_TILE_H;
     const l=x-w/2,t=y-h/2;
-    ctx.fillStyle='rgba(2,6,6,.55)';ctx.fillRect(l-14,t+16,w+28,h+18);
-    // Back wall and side posts make this read as a separate horse shed, not a porch.
-    ctx.fillStyle='#342a22';ctx.fillRect(l,t+8,w,h-12);
-    ctx.fillStyle='#72563a';ctx.fillRect(l+9,t+15,w-18,h-28);
-    ctx.fillStyle='#211f1b';ctx.fillRect(l+14,t+20,w-28,h-36);
-    ctx.fillStyle='#765a3b';ctx.fillRect(l-5,t+2,10,h-7);ctx.fillRect(l+w-5,t+2,10,h-7);
-    ctx.fillStyle='#a17c4e';ctx.fillRect(l-9,t+1,w+18,8);
-    // Deep charcoal roof with timber rafters and a peaked pixel ridge.
-    ctx.fillStyle='#1a211e';ctx.fillRect(l-15,t-17,w+30,23);
-    ctx.fillStyle='#34362e';ctx.fillRect(l-10,t-24,w+20,12);
-    ctx.fillStyle='#65513b';ctx.fillRect(l-4,t-29,w+8,7);
-    for(let xx=l+7;xx<l+w-5;xx+=20){ctx.fillStyle='#8d704a';ctx.fillRect(xx,t-16,5,18);}
-    // Stall divisions and open lower frontage. The animals remain visible from the path.
-    for(let i=1;i<3;i++){const sx=l+i*w/3;ctx.fillStyle='#98764d';ctx.fillRect(sx-4,t+20,8,h-32);ctx.fillStyle='#c2a16b';ctx.fillRect(sx-7,t+19,14,5);}
-    ctx.fillStyle='#211d18';ctx.fillRect(l+12,t+h-30,w-24,6);
-    ctx.fillStyle='#b18b58';ctx.fillRect(l+12,t+h-28,w-24,4);
-    ctx.fillStyle='#d4b17a';ctx.fillRect(l+8,t+9,5,7);ctx.fillRect(l+w-13,t+9,5,7);
-    // Stable sign.
+    ctx.fillStyle='rgba(2,6,6,.55)';ctx.fillRect(l-12,t+14,w+24,h+18);
+    // Smaller freestanding shed: open front, stalls pushed behind the horses.
+    ctx.fillStyle='#2b241d';ctx.fillRect(l,t+7,w,h-10);
+    ctx.fillStyle='#624b32';ctx.fillRect(l+9,t+14,w-18,h-27);
+    ctx.fillStyle='#1c211d';ctx.fillRect(l+15,t+20,w-30,h-36);
+    ctx.fillStyle='#8b6b45';ctx.fillRect(l-5,t+4,10,h-6);ctx.fillRect(l+w-5,t+4,10,h-6);
+    ctx.fillStyle='#b08b58';ctx.fillRect(l-9,t+1,w+18,8);
+    // Deep roof with exposed rafters; the lower frontage stays open to the camera.
+    ctx.fillStyle='#171e1c';ctx.fillRect(l-15,t-17,w+30,23);ctx.fillStyle='#3a3a30';ctx.fillRect(l-10,t-25,w+20,12);
+    ctx.fillStyle='#6c553c';ctx.fillRect(l-4,t-30,w+8,7);
+    for(let xx=l+7;xx<l+w-5;xx+=20){ctx.fillStyle='#95764d';ctx.fillRect(xx,t-16,5,18);}
+    // Back stall partitions and doors.
+    for(let i=1;i<2;i++){const sx=l+i*w/2;ctx.fillStyle='#8d6e48';ctx.fillRect(sx-4,t+20,8,h-30);ctx.fillStyle='#c1a06b';ctx.fillRect(sx-7,t+19,14,5);}
+    ctx.fillStyle='#211d18';ctx.fillRect(l+12,t+h-27,w-24,6);ctx.fillStyle='#b18b58';ctx.fillRect(l+12,t+h-25,w-24,4);
+    // Stable sign and straw tucked against the rear wall.
     ctx.fillStyle='#3b2c20';ctx.fillRect(x-2,t-45,4,24);ctx.fillStyle='#8e6b42';ctx.fillRect(x-61,t-53,122,15);
     ctx.fillStyle='#dbc18a';ctx.fillRect(x-56,t-50,112,8);ctx.fillStyle='#29251d';ctx.font='7px "Press Start 2P", monospace';ctx.textAlign='center';ctx.fillText('STABLE',x,t-44);
-    // Hay bales and buckets sit inside the open stalls.
-    for(const [hx,hy] of [[l+33,t+h-38],[l+w-43,t+h-38]]){ctx.fillStyle='#98743d';ctx.fillRect(hx,hy,25,13);ctx.fillStyle='#d3b36b';ctx.fillRect(hx+3,hy-3,18,4);ctx.fillStyle='#694d2d';ctx.fillRect(hx+11,hy,3,13);}
-    const bucketX=l+w-22,bucketY=t+h-24;ctx.fillStyle='#4b5551';ctx.fillRect(bucketX,bucketY,14,13);ctx.fillStyle='#a2aaa0';ctx.fillRect(bucketX+2,bucketY,10,3);
+    for(const [hx,hy] of [[l+24,t+h-33],[l+w-49,t+h-33]]){ctx.fillStyle='#98743d';ctx.fillRect(hx,hy,25,13);ctx.fillStyle='#d3b36b';ctx.fillRect(hx+3,hy-3,18,4);}
   }
-  function drawStableSignAndHay(){ /* stable details are drawn as part of drawWorkshopStable */ }
+  function drawStableSignAndHay(){ /* details are drawn as part of the stable sprite */ }
+
   function drawWorldItem(item){
     const p=topPoint(item.x,item.y),x=p.x,y=p.y;
     ctx.fillStyle='rgba(1,5,5,.4)';ctx.fillRect(x-9,y+3,18,5);
@@ -954,72 +1055,87 @@
     else{ctx.fillStyle='#f0d18b';ctx.fillRect(x-2,y-12,4,8);ctx.fillRect(x-7,y-8,14,3);}
   }
   function drawPark(time){
-    const x=park.x*TOP_TILE_W,y=park.y*TOP_TILE_H,w=park.w*TOP_TILE_W,h=park.h*TOP_TILE_H;
-    const l=x-w/2,t=y-h/2,r=x+w/2,b=y+h/2;
-    ctx.fillStyle='rgba(3,8,8,.42)';ctx.fillRect(l-10,t+12,w+20,h+12);
-    // The garden is cut into the same ground plane, with a continuous low hedge curb.
-    ctx.fillStyle='#1d3027';ctx.fillRect(l,t,w,h);
-    ctx.fillStyle='#344c36';ctx.fillRect(l+10,t+10,w-20,h-20);
-    for(let i=0;i<95;i++){
-      const px=l+18+hashNoise(i,park.y,3)*(w-36),py=t+16+hashNoise(park.x,i,5)*(h-32);
-      ctx.fillStyle=i%4===0?'#788b5b':i%3===0?'#3e6244':'#516b46';ctx.fillRect(px,py,4+(i%3)*2,4);
+    const x=park.x*TOP_TILE_W,y=park.y*TOP_TILE_H,w=park.w*TOP_TILE_W,h=park.h*TOP_TILE_H,l=x-w/2,t=y-h/2,r=x+w/2,b=y+h/2;
+    // No hedge perimeter: the garden is continuous with the village grass and stone paths.
+    ctx.fillStyle='rgba(41,61,43,.24)';ctx.fillRect(l,t,w,h);
+    for(let i=0;i<145;i++){
+      const px=l+12+hashNoise(i,park.y,3)*(w-24),py=t+12+hashNoise(park.x,i,5)*(h-24);
+      ctx.fillStyle=i%5===0?'#82915d':i%3===0?'#3e6042':'#506b49';ctx.fillRect(px,py,4+(i%4)*2,3+(i%2));
     }
-    // Stone walkways form a clear cross through the park and meet the west gate.
-    ctx.fillStyle='#777563';ctx.fillRect(l+12,y-13,w-24,26);ctx.fillRect(x-13,t+12,26,h-24);
-    ctx.fillStyle='#a9a083';
-    for(let px=l+17;px<r-15;px+=30){ctx.fillRect(px,y-10,18,3);ctx.fillRect(px+7,y+5,13,3);}
-    for(let py=t+18;py<b-14;py+=30){ctx.fillRect(x-10,py,3,18);ctx.fillRect(x+5,py+7,3,13);}
-    // Continuous hedge border, with a deliberate west-side entrance from the library path.
-    ctx.fillStyle='#14271f';ctx.fillRect(l,t,w,17);ctx.fillRect(l,b-17,w,17);ctx.fillRect(r-17,t,17,h);
-    ctx.fillRect(l,t,17,(h-park.gate*TOP_TILE_H)/2);ctx.fillRect(l,t+h/2+park.gate*TOP_TILE_H/2,17,(h-park.gate*TOP_TILE_H)/2);
-    for(let xx=l+8;xx<r-8;xx+=20){ctx.fillStyle='#456547';ctx.fillRect(xx,t-3,14,20);ctx.fillRect(xx,b-17,14,20);}
-    for(let yy=t+8;yy<b-8;yy+=20){ctx.fillStyle='#456547';ctx.fillRect(r-17,yy,20,14);}
-    // Reading pergola, stone planters, and two full-size benches.
-    for(const bx of [x-2.8*TOP_TILE_W,x+2.8*TOP_TILE_W]){
-      const by=y+1.2*TOP_TILE_H;ctx.fillStyle='#3b2b20';ctx.fillRect(bx-34,by-8,68,9);ctx.fillRect(bx-27,by+1,8,17);ctx.fillRect(bx+19,by+1,8,17);
-      ctx.fillStyle='#a17b4d';ctx.fillRect(bx-37,by-13,74,8);ctx.fillStyle='#d0b17a';ctx.fillRect(bx-32,by-12,64,3);
+    // A connected flagstone promenade enters from the library, passes beside the fountain,
+    // then bends around the west/south edge of the pond. It never crosses the water.
+    const gardenPath=[[67.0,24.2],[68.5,25.1],[70.5,27.5],[74.2,29.2],[73.2,33.3],[80.5,33.3]];
+    ctx.lineCap='square';ctx.lineJoin='miter';
+    const traceGardenPath=()=>{ctx.beginPath();const first=topPoint(gardenPath[0][0],gardenPath[0][1]);ctx.moveTo(first.x,first.y);for(const node of gardenPath.slice(1)){const q=topPoint(node[0],node[1]);ctx.lineTo(q.x,q.y);}};
+    traceGardenPath();ctx.strokeStyle='#3a3b34';ctx.lineWidth=48;ctx.stroke();
+    traceGardenPath();ctx.strokeStyle='#777361';ctx.lineWidth=39;ctx.stroke();
+    traceGardenPath();ctx.strokeStyle='#969078';ctx.lineWidth=3;ctx.stroke();
+    // Offset paving slabs make the walk read as hand-laid stone, not a flat stripe.
+    for(let i=0;i<gardenPath.length-1;i++){
+      const a=topPoint(gardenPath[i][0],gardenPath[i][1]),bq=topPoint(gardenPath[i+1][0],gardenPath[i+1][1]);
+      const dx=bq.x-a.x,dy=bq.y-a.y,len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len;
+      for(let d=22;d<len-14;d+=34){const qx=a.x+dx*d/len,qy=a.y+dy*d/len;ctx.fillStyle='#aaa188';ctx.fillRect(qx+px*12-5,qy+py*12-2,13,3);ctx.fillStyle='#55564d';ctx.fillRect(qx-px*13-4,qy-py*13-2,11,3);}
     }
-    // Planters anchor the corners and keep the garden from feeling like a floating rectangle.
-    for(const [px,py] of [[l+50,t+47],[r-50,t+47],[l+50,b-45],[r-50,b-45]]){
-      ctx.fillStyle='#252e27';ctx.fillRect(px-17,py-8,34,15);ctx.fillStyle='#3d6540';ctx.fillRect(px-14,py-19,28,14);ctx.fillStyle='#7c9e58';ctx.fillRect(px-6,py-22,10,5);
+    ctx.lineCap='butt';
+    // Central stone fountain, assembled from stepped pixel tiers.
+    const fx=(park.x-2.1)*TOP_TILE_W,fy=(park.y-.4)*TOP_TILE_H;
+    ctx.fillStyle='rgba(1,5,6,.45)';ctx.fillRect(fx-57,fy+26,114,15);
+    ctx.fillStyle='#313a37';ctx.fillRect(fx-57,fy-5,114,39);ctx.fillRect(fx-48,fy-14,96,12);
+    ctx.fillStyle='#858577';ctx.fillRect(fx-49,fy-9,98,29);ctx.fillRect(fx-42,fy-18,84,11);
+    ctx.fillStyle='#343f3d';ctx.fillRect(fx-35,fy-6,70,20);ctx.fillStyle='#5c7675';ctx.fillRect(fx-30,fy-5,60,14);
+    ctx.fillStyle='#9bb5ae';ctx.fillRect(fx-24,fy-4,48,5);
+    ctx.fillStyle='#9aa08c';ctx.fillRect(fx-9,fy-40,18,28);ctx.fillRect(fx-5,fy-52,10,14);ctx.fillRect(fx-2,fy-61,4,11);
+    ctx.fillStyle='#b8d0c5';ctx.fillRect(fx-3,fy-58,6,8);ctx.fillRect(fx-13,fy-37,5,8);ctx.fillRect(fx+8,fy-33,5,7);
+    // Koi pond on the eastern side, with pixel-stone bank and moving fish.
+    const px=(park.x+5.5)*TOP_TILE_W,py=(park.y+.2)*TOP_TILE_H;
+    ctx.fillStyle='rgba(2,5,8,.48)';ctx.fillRect(px-119,py-67,238,134);
+    ctx.fillStyle='#5a6155';ctx.fillRect(px-116,py-64,232,128);ctx.fillRect(px-105,py-72,210,8);ctx.fillRect(px-105,py+64,210,8);
+    ctx.fillStyle='#183c43';ctx.fillRect(px-105,py-56,210,112);ctx.fillStyle='#24535a';ctx.fillRect(px-96,py-49,192,98);
+    ctx.fillStyle='#42747a';ctx.fillRect(px-72,py-39,130,4);ctx.fillRect(px-42,py+29,112,4);ctx.fillStyle='#6b8b85';ctx.fillRect(px-80,py-19,39,3);ctx.fillRect(px+25,py+13,46,3);
+    const fish=(ox,oy,phase,col)=>{const fx2=px+ox+Math.sin(time*.0011+phase)*13,fy2=py+oy+Math.cos(time*.0015+phase)*5;ctx.fillStyle=col;ctx.fillRect(fx2-8,fy2-3,15,7);ctx.fillRect(fx2+6,fy2-1,5,3);ctx.fillRect(fx2-12,fy2-5,5,4);ctx.fillStyle='#f4e4bf';ctx.fillRect(fx2-3,fy2-2,3,3);};
+    fish(-50,-15,.4,'#d77b4d');fish(32,23,2.1,'#e6d6b2');fish(60,-25,3.7,'#ca684d');
+    // A small duck paddles near the south-east bank.
+    const duckX=px+78+Math.sin(time*.0007)*9,duckY=py+39+Math.cos(time*.001)*3;
+    ctx.fillStyle='#e2d7ae';ctx.fillRect(duckX-9,duckY-4,17,10);ctx.fillRect(duckX+4,duckY-11,8,10);ctx.fillStyle='#f1c56f';ctx.fillRect(duckX+11,duckY-7,7,3);ctx.fillStyle='#26251f';ctx.fillRect(duckX+8,duckY-9,2,2);
+    // Reading benches sit beside the garden path, not behind a hedge.
+    for(const [bx,by] of [[68.7,32.8],[73.7,35.0]]){
+      const bp=topPoint(bx,by);ctx.fillStyle='#2f251d';ctx.fillRect(bp.x-34,bp.y-8,68,10);ctx.fillRect(bp.x-28,bp.y+2,7,15);ctx.fillRect(bp.x+21,bp.y+2,7,15);
+      ctx.fillStyle='#a07b4e';ctx.fillRect(bp.x-37,bp.y-13,74,8);ctx.fillStyle='#d0b17a';ctx.fillRect(bp.x-30,bp.y-12,60,3);
     }
-    // Small stone gateposts at the west entrance.
-    ctx.fillStyle='#8b826b';ctx.fillRect(l-2,y-park.gate*TOP_TILE_H/2-7,12,30);ctx.fillRect(l-2,y+park.gate*TOP_TILE_H/2-23,12,30);
-    ctx.fillStyle='#c0ad7f';ctx.fillRect(l-4,y-park.gate*TOP_TILE_H/2-10,16,6);ctx.fillRect(l-4,y+park.gate*TOP_TILE_H/2+1,16,6);
-    ctx.fillStyle='#d9c18c';ctx.font='7px "Press Start 2P", monospace';ctx.textAlign='center';ctx.fillText('THE READING GARDEN',x,t+31);
+    // Low flower beds and clipped shrubs frame the fountain without enclosing the park.
+    for(const [bx,by] of [[65.2,26.2],[68.0,35.2],[78.2,25.2],[79.1,35.0]]){
+      const bp=topPoint(bx,by);ctx.fillStyle='#332b21';ctx.fillRect(bp.x-18,bp.y-4,36,13);ctx.fillStyle='#2d5338';ctx.fillRect(bp.x-15,bp.y-14,30,13);ctx.fillStyle='#819456';ctx.fillRect(bp.x-8,bp.y-17,8,5);ctx.fillRect(bp.x+5,bp.y-12,7,4);
+    }
   }
   function drawParkVisitor(n,time){
-    let x=n.baseX,y=n.baseY;
-    if(n.kind==='walker'){
-      x+=Math.sin(time*.00022+n.phase)*.46;
-      y+=Math.cos(time*.00019+n.phase)*.30;
-    }
-    const p=topPoint(x,y),px=p.x,py=p.y;
-    const walk=n.kind==='walker'?Math.sin(time*.006+n.phase):0;
-    const bob=n.kind==='reader'?Math.sin(time*.001+n.phase)*.6:Math.abs(walk)*1.5;
-    ctx.fillStyle='rgba(2,6,7,.42)';ctx.fillRect(px-15,py+7,30,7);
-    // Properly scaled village folk: head, coat, arms, legs, hair, and boots.
-    ctx.fillStyle='#171a1b';ctx.fillRect(px-9,py-22+bob,8,24+walk*2);ctx.fillRect(px+2,py-22+bob,8,24-walk*2);
-    ctx.fillStyle='#27292a';ctx.fillRect(px-11,py-1+bob,11,6);ctx.fillRect(px+1,py-1+bob,12,6);
-    ctx.fillStyle=n.coat||'#53665a';ctx.fillRect(px-14,py-49+bob,28,29);ctx.fillRect(px-18,py-44+bob,7,20);ctx.fillRect(px+11,py-44+bob,7,20);
-    ctx.fillStyle='#d8d0bc';ctx.fillRect(px-4,py-47+bob,8,20);
-    ctx.fillStyle='#5f3030';ctx.fillRect(px-2,py-44+bob,4,12);
-    ctx.fillStyle=n.skin||'#c58c68';ctx.fillRect(px-10,py-68+bob,20,19);ctx.fillRect(px-13,py-62+bob,4,7);ctx.fillRect(px+9,py-62+bob,4,7);
-    ctx.fillStyle=n.hair||'#332b25';ctx.fillRect(px-12,py-72+bob,24,8);ctx.fillRect(px-11,py-66+bob,4,5);ctx.fillRect(px+7,py-66+bob,4,5);
-    ctx.fillStyle='#211d1c';ctx.fillRect(px-6,py-59+bob,3,3);ctx.fillRect(px+3,py-59+bob,3,3);
+    const x=n.x??n.baseX,y=n.y??n.baseY,p=topPoint(x,y),px=p.x,py=p.y;
+    const moving=n.kind==='walker',walk=moving?Math.sin((n.walkTime||time*.001)*8+n.phase):0;
+    const bob=moving?Math.abs(walk)*1.5:Math.sin(time*.001+n.phase)*.4;
+    ctx.fillStyle='rgba(2,6,7,.42)';ctx.fillRect(px-16,py+7,32,7);
     if(n.kind==='reader'){
-      ctx.fillStyle='#e4d6af';ctx.fillRect(px+12,py-43+bob,15,10);ctx.fillStyle='#795d3b';ctx.fillRect(px+18,py-43+bob,2,10);ctx.fillStyle='#c4a56e';ctx.fillRect(px+13,py-45+bob,13,2);
+      // Seated reader: bent legs, compact coat, and an open book resting on their lap.
+      ctx.fillStyle='#202326';ctx.fillRect(px-15,py-9,13,12);ctx.fillRect(px+2,py-9,13,12);ctx.fillRect(px-15,py,30,5);
+      ctx.fillStyle=n.coat||'#59665c';ctx.fillRect(px-15,py-39,30,30);ctx.fillRect(px-19,py-32,7,19);ctx.fillRect(px+12,py-32,7,19);
+      ctx.fillStyle='#d6d0bf';ctx.fillRect(px-4,py-35,8,19);
+      ctx.fillStyle=n.skin||'#c58c68';ctx.fillRect(px-10,py-61,20,19);ctx.fillRect(px-13,py-56,4,7);ctx.fillRect(px+9,py-56,4,7);
+      ctx.fillStyle=n.hair||'#332b25';ctx.fillRect(px-12,py-66,24,9);ctx.fillRect(px-10,py-61,4,6);ctx.fillRect(px+6,py-61,4,6);
+      ctx.fillStyle='#e9dfc4';ctx.fillRect(px-16,py-18,15,9);ctx.fillRect(px+1,py-18,15,9);ctx.fillStyle='#987a52';ctx.fillRect(px-2,py-18,4,9);
     }else{
-      ctx.fillStyle=n.skin||'#c58c68';ctx.fillRect(px-20,py-36+bob+walk*2,7,6);ctx.fillRect(px+14,py-36+bob-walk*2,7,6);
+      const step=walk*2;
+      ctx.fillStyle='#171a1b';ctx.fillRect(px-10,py-23+bob+step,9,25);ctx.fillRect(px+2,py-23+bob-step,9,25);
+      ctx.fillStyle='#27292a';ctx.fillRect(px-12,py-1+bob+step,12,6);ctx.fillRect(px+1,py-1+bob-step,13,6);
+      ctx.fillStyle=n.coat||'#53665a';ctx.fillRect(px-15,py-50+bob,30,30);ctx.fillRect(px-19,py-45+bob,7,21);ctx.fillRect(px+12,py-45+bob,7,21);
+      ctx.fillStyle='#d8d0bc';ctx.fillRect(px-4,py-48+bob,8,20);ctx.fillStyle='#5f3030';ctx.fillRect(px-2,py-45+bob,4,12);
+      ctx.fillStyle=n.skin||'#c58c68';ctx.fillRect(px-10,py-69+bob,20,19);ctx.fillRect(px-13,py-63+bob,4,7);ctx.fillRect(px+9,py-63+bob,4,7);
+      ctx.fillStyle=n.hair||'#332b25';ctx.fillRect(px-12,py-73+bob,24,8);ctx.fillRect(px-11,py-67+bob,4,5);ctx.fillRect(px+7,py-67+bob,4,5);
+      ctx.fillStyle='#211d1c';ctx.fillRect(px-6,py-60+bob,3,3);ctx.fillRect(px+3,py-60+bob,3,3);
+      ctx.fillStyle=n.skin||'#c58c68';ctx.fillRect(px-20,py-37+bob+step,7,6);ctx.fillRect(px+14,py-37+bob-step,7,6);
     }
     if(state.speechBubble&&state.speechBubble.id===n.id&&time<state.speechBubble.until){
       const lines=state.speechBubble.text.match(/.{1,27}(?:\s|$)/g)||[state.speechBubble.text];
-      const clean=lines.slice(0,3).map(v=>v.trim());
-      const bw=226,bh=clean.length*13+15,bx=px-bw/2,by=py-118-bh;
-      ctx.fillStyle='rgba(8,13,14,.96)';ctx.fillRect(bx-3,by-3,bw+6,bh+6);
-      ctx.fillStyle='#d4bd85';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#171e1b';ctx.fillRect(bx+3,by+3,bw-6,bh-6);
-      ctx.fillStyle='#f0e2bd';ctx.font='6px "Press Start 2P", monospace';ctx.textAlign='left';ctx.textBaseline='top';
-      clean.forEach((line,i)=>ctx.fillText(line,bx+9,by+8+i*13));
+      const clean=lines.slice(0,3).map(v=>v.trim());const bw=226,bh=clean.length*13+15,bx=px-bw/2,by=py-(n.kind==='reader'?103:118)-bh;
+      ctx.fillStyle='rgba(8,13,14,.96)';ctx.fillRect(bx-3,by-3,bw+6,bh+6);ctx.fillStyle='#d4bd85';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#171e1b';ctx.fillRect(bx+3,by+3,bw-6,bh-6);
+      ctx.fillStyle='#f0e2bd';ctx.font='6px "Press Start 2P", monospace';ctx.textAlign='left';ctx.textBaseline='top';clean.forEach((line,i)=>ctx.fillText(line,bx+9,by+8+i*13));
       ctx.fillStyle='#d4bd85';ctx.fillRect(px-5,by+bh,10,6);ctx.fillRect(px-2,by+bh+5,5,4);
     }
   }
@@ -1169,9 +1285,11 @@
       ctx.fillStyle='#211c1c';ctx.fillRect(x-11,hy-17,22,21);
       ctx.fillStyle='#c68e68';ctx.fillRect(x-8,hy-15,16,16);ctx.fillRect(x+7,hy-8,5,6);
       ctx.fillStyle='#221d1d';ctx.fillRect(x-12,hy-19,25,7);ctx.fillRect(x-7,hy-24,18,7);ctx.fillRect(x+7,hy-15,7,8);
-      // Side glasses, eye and nose give the profile an actual direction.
-      ctx.fillStyle='#111923';ctx.fillRect(x+2,hy-10,10,7);ctx.fillStyle='#d8c69c';ctx.fillRect(x+3,hy-9,7,5);ctx.fillStyle='#171b21';ctx.fillRect(x+6,hy-8,3,3);
-      ctx.fillStyle='#1a2028';ctx.fillRect(x+10,hy-3,6,3);
+      // Side profile glasses: a thick pixel frame, bright lens, bridge, and temple arm.
+      ctx.fillStyle='#0d141b';ctx.fillRect(x+1,hy-11,12,9);ctx.fillRect(x+9,hy-9,8,4);ctx.fillRect(x-2,hy-10,5,3);
+      ctx.fillStyle='#c5d5cd';ctx.fillRect(x+3,hy-9,7,5);ctx.fillStyle='#718f91';ctx.fillRect(x+4,hy-8,3,3);
+      ctx.fillStyle='#182129';ctx.fillRect(x+10,hy-8,3,5);ctx.fillRect(x+13,hy-7,5,2);
+      ctx.fillStyle='#1a2028';ctx.fillRect(x+12,hy-3,5,3);
       ctx.restore();
     }else{
       // Facing down toward the camera, with a warm face and visible pixel glasses.
@@ -1245,20 +1363,6 @@
     ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
   }
 
-  function drawAltarArrow(){
-    if(state.found.size!==4)return;
-    const rect=canvas.getBoundingClientRect();
-    const dx=altar.x-state.player.x,dy=altar.y-state.player.y;
-    const angle=Math.atan2(dy*TOP_TILE_H,dx*TOP_TILE_W)+Math.PI/2;
-    const x=rect.width/2,y=82;
-    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
-    ctx.fillStyle='#181b13';ctx.fillRect(-4,-25,8,28);ctx.fillRect(-13,-7,26,8);ctx.fillRect(-20,-2,13,8);ctx.fillRect(7,-2,13,8);
-    ctx.fillStyle='#f0cf78';ctx.fillRect(-3,-22,6,25);ctx.fillRect(-11,-5,22,7);ctx.fillRect(-17,0,10,6);ctx.fillRect(7,0,10,6);
-    ctx.fillStyle='#fff0ae';ctx.fillRect(-2,-18,3,13);ctx.restore();
-    ctx.fillStyle='rgba(17,25,19,.88)';ctx.fillRect(x-111,y+31,222,20);
-    ctx.strokeStyle='#d9bb74';ctx.lineWidth=2;ctx.strokeRect(x-111,y+31,222,20);
-    ctx.fillStyle='#f1d99b';ctx.font='7px "Press Start 2P", monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('RETURN TO THE ALTAR',x,y+41);
-  }
   function drawTopDownScene(time=0){
     if(!ctx||!canvas||!resizeCanvas())return;
     const w=state.width,h=state.height,dpr=state.dpr;
@@ -1283,9 +1387,11 @@
     houses.forEach(house=>objects.push({depth:house.y+house.d/2,draw:()=>drawTopHouse(house,false)}));
     objects.push({depth:stable.y-1.0,draw:()=>drawWorkshopStable(time)});
     objects.push({depth:park.y-park.h/2+.2,draw:()=>drawPark(time)});
+    objects.push({depth:sandbox.y-sandbox.d/2-.2,draw:()=>drawWorkshopSandbox(time)});
+    objects.push({depth:windmill.y,draw:()=>drawWorkshopWindmill(time)});
     objects.push({depth:workbench.y,draw:()=>drawWorkbench(time)});
-    horses.forEach(h=>objects.push({depth:h.y+.65,draw:()=>drawHorse(h,time)}));
-    parkVisitors.forEach(n=>objects.push({depth:n.baseY+.4,draw:()=>drawParkVisitor(n,time)}));
+    horses.forEach(h=>objects.push({depth:h.y+.9,draw:()=>drawHorse(h,time)}));
+    parkVisitors.forEach(n=>objects.push({depth:n.y+.4,draw:()=>drawParkVisitor(n,time)}));
     worldItems.forEach(item=>objects.push({depth:item.y,draw:()=>drawWorldItem(item)}));
     lanterns.forEach(l=>objects.push({depth:l.y,draw:()=>drawTopLantern(l,time)}));
     decor.forEach(d=>objects.push({depth:d.y,draw:()=>drawTopDecor(d,time)}));
@@ -1300,7 +1406,6 @@
     drawFogForeground(time,left,top,right,bottom);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     drawVignette(w,h);
-    drawAltarArrow();
     updatePrompt();
   }
 
@@ -1349,9 +1454,7 @@
   function nearestOverworldTarget() {
     let best=null,bestD=Infinity;
     for(const n of parkVisitors){
-      const nx=n.baseX+(n.kind==='walker'?Math.sin(state.now*.00022+n.phase)*.46:0);
-      const ny=n.baseY+(n.kind==='walker'?Math.cos(state.now*.00019+n.phase)*.30:0);
-      const d=Math.hypot(state.player.x-nx,state.player.y-ny);
+      const d=Math.hypot(state.player.x-n.x,state.player.y-n.y);
       if(d<1.12&&d<bestD){best={type:"npc",item:n};bestD=d;}
     }
     for(const house of houses){
@@ -1506,12 +1609,11 @@
       const hitsRect=(cx,cy,hw,hh,pad=radius)=>Math.abs(next.x-cx)<hw+pad&&Math.abs(next.y-cy)<hh+pad;
       for(const house of houses){
         const inBody=hitsRect(house.x,house.y,house.w/2-.10,house.d/2-.10);
-        const doorClear=Math.abs(next.x-house.anchor.x)<.76&&next.y>house.y+house.d/2-1.25&&next.y<house.anchor.y+.58;
-        if(inBody&&!doorClear)return true;
+        if(inBody)return true;
       }
       for(const cottage of cottages){if(hitsRect(cottage.x,cottage.y,cottage.w/2-.12,cottage.d/2-.12))return true;}
       // Separate stable: solid walls, open front aisle, and solid animals inside.
-      const stableDoor=Math.abs(next.x-stable.x)<.85&&next.y>stable.y+stable.d/2-1.1&&next.y<stable.y+stable.d/2+.45;
+      const stableDoor=Math.abs(next.x-stable.x)<1.00&&next.y>stable.y+stable.d/2-1.05&&next.y<stable.y+stable.d/2+.55;
       if(hitsRect(stable.x,stable.y,stable.w/2-.1,stable.d/2-.1)&&!stableDoor)return true;
       if(distance(next,altar)<1.08)return true;
       for(const tree of trees){if(Math.hypot(next.x-tree.x,next.y-tree.y)<.70)return true;}
@@ -1523,23 +1625,18 @@
         if(d.kind==="bush"&&Math.hypot(next.x-d.x,next.y-d.y)<.48)return true;
         if(d.kind==="sign"&&hitsRect(d.x,d.y,.20,.32))return true;
       }
-      if(hitsRect(workbench.x,workbench.y,.72,.34))return true;
-      for(const horse of horses){if(Math.hypot(next.x-horse.x,next.y-horse.y)<.66)return true;}
+      if(hitsRect(workbench.x,workbench.y,.82,.42))return true;
+      if(Math.hypot(next.x-windmill.x,next.y-windmill.y)<.48)return true;
+      for(const horse of horses){if(Math.hypot(next.x-horse.x,next.y-horse.y)<.78)return true;}
       for(const lantern of lanterns){if(Math.hypot(next.x-lantern.x,next.y-lantern.y)<.20)return true;}
-      // Park border colliders exactly match the drawn hedge rectangle. The west gate is the only opening.
-      const pl=park.x-park.w/2,pr=park.x+park.w/2,pt=park.y-park.h/2,pb=park.y+park.h/2;
-      const inY=next.y>pt&&next.y<pb,inX=next.x>pl&&next.x<pr;
-      const atWestGate=Math.abs(next.y-park.y)<park.gate/2;
-      if(Math.abs(next.x-pl)<.34&&inY&&!atWestGate)return true;
-      if(Math.abs(next.x-pr)<.34&&inY)return true;
-      if(Math.abs(next.y-pt)<.34&&inX)return true;
-      if(Math.abs(next.y-pb)<.34&&inX)return true;
-      // Park furniture and people use full-size footprints, so the player cannot walk through them.
-      for(const bx of [park.x-2.8,park.x+2.8])if(hitsRect(bx,park.y+1.2,.58,.30))return true;
+      // The library garden is open to the world. Only its fountain, pond and furniture block movement.
+      const fountain={x:park.x-2.1,y:park.y-.4};
+      if(Math.hypot(next.x-fountain.x,next.y-fountain.y)<.92)return true;
+      const pond={x:park.x+5.5,y:park.y+.2};
+      if(Math.abs(next.x-pond.x)<1.88&&Math.abs(next.y-pond.y)<1.36)return true;
+      for(const bench of [{x:68.7,y:32.8},{x:73.7,y:35.0}])if(hitsRect(bench.x,bench.y,.62,.28))return true;
       for(const visitor of parkVisitors){
-        const vx=visitor.baseX+(visitor.kind==='walker'?Math.sin(state.now*.00022+visitor.phase)*.46:0);
-        const vy=visitor.baseY+(visitor.kind==='walker'?Math.cos(state.now*.00019+visitor.phase)*.30:0);
-        if(Math.hypot(next.x-vx,next.y-vy)<.34)return true;
+        if(Math.hypot(next.x-visitor.x,next.y-visitor.y)<.38)return true;
       }
       // Fence around the Hall of Records is measured from the building's enclosure, not hard-coded elsewhere.
       const fx=recordsEnclosure.x,fy=recordsEnclosure.y,hw=recordsEnclosure.halfW,hh=recordsEnclosure.halfH;
@@ -1547,7 +1644,7 @@
       if(Math.abs(next.x-left)<.26+radius&&next.y>top-radius&&next.y<bottom+radius)return true;
       if(Math.abs(next.x-right)<.26+radius&&next.y>top-radius&&next.y<bottom+radius)return true;
       if(Math.abs(next.y-top)<.26+radius&&next.x>left-radius&&next.x<right+radius)return true;
-      const inGate=Math.abs(next.x-fx)<gate/2;
+      const inGate=Math.abs(next.x-fx)<gate/2-.08;
       if(Math.abs(next.y-bottom)<.26+radius&&next.x>left-radius&&next.x<right+radius&&!inGate)return true;
       return false;
     }
@@ -1558,7 +1655,20 @@
     return false;
   }
 
+
+  function updateVillagers(dt){
+    for(const n of parkVisitors){
+      if(n.kind!=="walker"||!n.path?.length)continue;
+      const target=n.path[n.pathIndex%n.path.length];
+      const dx=target[0]-n.x,dy=target[1]-n.y,dist=Math.hypot(dx,dy);
+      if(dist<.10){n.pathIndex=(n.pathIndex+1)%n.path.length;continue;}
+      const step=Math.min(dist,(n.speed||.6)*dt);
+      n.x+=dx/dist*step;n.y+=dy/dist*step;n.walkTime=(n.walkTime||0)+dt;
+    }
+  }
+
   function update(dt) {
+    updateVillagers(dt);
     state.altarLift += (state.found.size*7-state.altarLift)*Math.min(1,dt*1.35);
     if(state.speechBubble&&state.now>state.speechBubble.until)state.speechBubble=null;
     const k=state.keys;

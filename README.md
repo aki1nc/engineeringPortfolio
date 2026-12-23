@@ -27,9 +27,9 @@ Then visit `http://localhost:5500`.
 - Randomized grass and tree sway, layered fog rendered both behind and in front of actors, charcoal night lighting, and pixelated lantern glow pools
 - Separate maker's work shed and horse stable, two idling horses, a tool-covered outdoor workbench, scattered stones, small electronics, and pickup/drop interactions
 - Roman basilica-inspired Guild Hall, oversized Library with an integrated reading garden, full-size interactive villagers, and a centered, aligned Hall of Records courtyard gate
-- Collision aligned with building footprints and same-size doorways, stable walls, trees, horses, workbench, lanterns, park hedges, benches, villagers, rocks, bushes, signs, and the Hall of Records fence
-- Four-rune checklist. Undiscovered runes show `???`; discovered runes are saved in local storage
-- Shield relic that slides farther out of the altar stone as runes are recovered, plus an on-screen altar direction arrow and restored AP crest
+- Collision aligned with building footprints and same-size doorways, stable walls, trees, horses, workbench, lanterns, garden fountain, pond banks, benches, villagers, rocks, bushes, signs, and the Hall of Records fence
+- Four-rune journal embedded in the player HUD. Undiscovered runes show `???`; the V7 save key starts a fresh quest and then saves discoveries in local storage
+- Shield relic that slides farther out of the altar stone as runes are recovered, plus a restored AP crest; the journal changes its task to `RETURN TO THE ALTAR` when all runes are found
 - Pixel fonts (`Press Start 2P` and `Pixelify Sans`) loaded from Google Fonts. An internet connection is needed to fetch them; local monospace fallbacks remain available.
 
 ## Add your photos later
@@ -45,4 +45,22 @@ The resume file is already included at `assets/resume.pdf`.
 
 ## Notes
 
-The four rune fragments unlock when you enter their main buildings. Progress stays in that browser through local storage. Clear the `rune-fragments` local-storage key to reset the quest during development.
+The four rune fragments unlock when you enter their main buildings. This build uses a new `rune-fragments-v7` local-storage key, so old test progress from earlier versions will not pre-unlock the quest. Clear that key to reset the quest during development.
+
+
+## V7 visual pass
+
+- No separate top bar or footer; the player status, controls, rune journal, and current task sit over the world viewport.
+- New rune-save namespace so old test data does not unlock the quest.
+- Distinct exterior silhouettes for the hobbit-like maker shed, Gothic guild order hall, glass-fronted large library, and Capitol-inspired Hall of Records.
+- Small stable with two larger forward-facing horse sprites, adjacent windmill, detailed workbench, and sandbox test tray.
+- Integrated library garden with open connected paths, central fountain, koi pond, duck, and both seated and roaming villagers.
+- Main building footprints block movement; interact at each exterior threshold with E to enter.
+
+
+## V7 interaction and HUD corrections
+
+- The old `rune-fragments` save key is ignored; the new `rune-fragments-v7` key begins at 0/4 and records fresh discoveries.
+- Removed the separate top bar and integrated the scene label, rune count, checklist, controls, and current task into the in-world player HUD.
+- Removed the completion arrow; the quest panel changes to `NEW TASK: RETURN TO THE ALTAR` after all four fragments are found.
+- Restored the garden promenade as a connected stone path that bends around the pond rather than crossing the water.

@@ -37,14 +37,6 @@
     </section>
 
     <section id="world-screen" class="screen world-screen hidden">
-      <header class="game-hud">
-        <div class="hud-left"><span class="hud-crest">AP</span><span id="scene-title">THE FORGOTTEN WORKSHOP</span></div>
-        <div class="hud-center"><span class="rune-icon">✦</span><span id="quest-status">RUNE SHARDS 0 / 4</span><span class="rune-pips" id="rune-pips"><i></i><i></i><i></i><i></i></span></div>
-        <div class="hud-right">
-          <button class="hud-button" id="hud-overview">PORTFOLIO</button>
-          <button class="hud-button" id="pause-button">ESC / MENU</button>
-        </div>
-      </header>
       <div class="game-stage" id="game-stage">
         <canvas id="game-canvas" aria-label="Pixel art adventure world. Use WASD or arrow keys to walk and E to interact."></canvas>
         <div id="canvas-fallback" class="canvas-fallback hidden">
@@ -52,14 +44,30 @@
           <p>The game scene could not start in this browser. Your portfolio is still available.</p>
           <button class="pixel-button primary" id="fallback-portfolio">OPEN PORTFOLIO</button>
         </div>
+        <div class="player-hud" aria-label="Player status">
+          <div class="player-hud-left">
+            <span class="hud-crest">AP</span>
+            <div class="hud-identity">
+              <div id="scene-title">THE ASHEN VILLAGE</div>
+              <div class="hud-status"><span id="hud-scene-mode">EXPLORING</span><span class="status-divider">/</span><span>RUNES</span><strong id="quest-status">0 / 4</strong><span class="rune-pips" id="rune-pips"><i></i><i></i><i></i><i></i></span></div>
+            </div>
+          </div>
+          <div class="player-hud-right">
+            <div class="hud-buttons">
+              <button class="hud-button" id="hud-overview">PORTFOLIO</button>
+              <button class="hud-button" id="pause-button">ESC / MENU</button>
+            </div>
+            <aside class="rune-checklist" id="rune-checklist" aria-label="Discovered rune fragments">
+              <div class="rune-checklist-title">RUNE JOURNAL</div>
+              <div class="rune-row" data-rune="workshop"><span class="rune-mark">?</span><span class="rune-name">???</span></div>
+              <div class="rune-row" data-rune="library"><span class="rune-mark">?</span><span class="rune-name">???</span></div>
+              <div class="rune-row" data-rune="guild"><span class="rune-mark">?</span><span class="rune-name">???</span></div>
+              <div class="rune-row" data-rune="records"><span class="rune-mark">?</span><span class="rune-name">???</span></div>
+              <div class="quest-task" id="quest-task">NEW TASK: DISCOVER THE FOUR RUNES</div>
+            </aside>
+          </div>
+        </div>
         <div class="scene-label" id="scene-label">THE ASHEN VILLAGE</div>
-        <aside class="rune-checklist" id="rune-checklist" aria-label="Discovered rune fragments">
-          <div class="rune-checklist-title">RUNE JOURNAL</div>
-          <div class="rune-row" data-rune="workshop"><span class="rune-mark">?</span><span class="rune-name">???</span></div>
-          <div class="rune-row" data-rune="library"><span class="rune-mark">?</span><span class="rune-name">???</span></div>
-          <div class="rune-row" data-rune="guild"><span class="rune-mark">?</span><span class="rune-name">???</span></div>
-          <div class="rune-row" data-rune="records"><span class="rune-mark">?</span><span class="rune-name">???</span></div>
-        </aside>
         <div class="location-prompt hidden" id="location-prompt"><span class="key">E</span><span id="prompt-text">ENTER</span></div>
         <div class="control-hint"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> MOVE <b>·</b> <span class="key">E</span> INTERACT <b>·</b> <span class="key">ESC</span> MENU <b>·</b> <span class="key">Q</span> DROP</div>
         <div class="dpad" id="dpad" aria-label="Touch movement controls">
@@ -67,7 +75,6 @@
           <div><button data-dir="left" aria-label="Move left">◀</button><button data-dir="down" aria-label="Move down">▼</button><button data-dir="right" aria-label="Move right">▶</button></div>
         </div>
       </div>
-      <footer class="game-footer"><span id="footer-location">THE OLD COURTYARD</span><span id="footer-note">FIND THE FOUR SHARDS. RESTORE THE ALTAR.</span></footer>
     </section>
 
     <section id="overview-screen" class="screen overview-screen hidden">
