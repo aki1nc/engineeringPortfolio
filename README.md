@@ -1,48 +1,57 @@
 # The Forgotten Workshop
 
-An interactive, Zelda-inspired 2.5D pixel-art engineering portfolio built with vanilla HTML, CSS, and JavaScript. No React, build step, or package install required.
+An interactive, pixel-art engineering portfolio for Aniket Patil.
 
-## Run locally
+## Run it
 
-Open `index.html` in a browser, or launch the folder with the VS Code Live Server extension.
+This is a static website. Open the folder in VS Code and use Live Server, or run a local static server:
 
-## Deploy to Cloudflare Pages
+```bash
+python3 -m http.server 5500
+```
 
-Connect this GitHub repository to Cloudflare Pages.
+Then open `http://localhost:5500`.
 
-- Framework preset: **None**
-- Build command: leave blank
-- Build output directory: `/` (the repository root)
+## Overworld controls
 
-Every push to the connected branch will trigger a new deployment.
+- `W A S D` or arrow keys: walk around the village
+- `E`: enter a marked house, inspect a display, or examine the altar
+- Click the altar: open its field notes or the restored crest
+- `ESC`: close a field note, open the pause menu, or return to the game
+- On mobile, use the on-screen directional pad
 
-## Controls
+The overworld now uses a full-screen, scrolling top-down three-quarter camera. The player stays near the center while the village moves around them, like a classic 16-bit adventure game. Pixel grass, stone paths, roof shingles, foliage, lanterns, signs, cottages, and props fill the scene. Tree canopies and grass tufts sway on varied cycles of about 0.7 to 1 second. Several soft fog banks drift across the village.
 
-- **WASD / Arrow keys:** move around the isometric world
-- **E:** interact with a nearby building or the altar
-- **ESC:** close a popup, open the pause menu, or return from the portfolio overview
-- **Touch screens:** use the on-screen directional pad
-- **Portfolio:** use the HUD button at any time to skip the exploration game
+The player wears a black tuxedo with a white shirt and red tie. The sprite faces left or right as the player moves horizontally. The four main houses remain walkable and keep their current interiors for this pass.
 
-Building notes close on their own after a few seconds. Hover over a note to keep it open while reading.
+## The four rune houses
 
-## Add your photos later
+- **The Workshop**: Dum-E, FIRST Robotics Team 2854, Formula Slug Racing
+- **The Library**: mechanical design, fabrication, simulation, embedded systems, and programming
+- **The Guild Hall**: robotics leadership, research data work, and swim instruction
+- **Hall of Records**: FIRST awards, milestones, and technical training
 
-Replace these placeholders with your own images. Keep the same filenames, or change the matching path in `index.html`.
+Enter each house to collect its rune fragment. When all four fragments are collected, a golden pointer appears and points toward the Old Altar. Click the altar or press `E` nearby to reveal the pixel-art AP crest.
 
-- `assets/images/profile.png`
-- `assets/images/dum-e.jpg`
-- `assets/images/frc-robot.jpg`
-- `assets/images/fsae.jpg`
+## Pixel styling
 
-The site currently displays pixel-style placeholder panels in their place.
+The interface uses **Press Start 2P** for labels and headings and **Pixelify Sans** for body text. The fonts load from Google Fonts, so an internet connection is needed for the exact typefaces. CSS fallbacks keep the site readable offline. The portfolio overview also uses a pixel-grid background, stepped panel borders, and gold hover states.
 
-## Resume and contact links
+## Add photos later
 
-Your resume lives at `assets/resume.pdf`. Replace it with a newer PDF when needed.
+Place your images in `assets/images/` using these exact names:
 
-The GitHub, LinkedIn, and email links appear in the portfolio overview. Update them in `index.html` if they change.
+- `profile.png`
+- `dum-e.jpg`
+- `frc-robot.jpg`
+- `fsae.jpg`
 
-## Notes
+The site automatically hides each placeholder when its matching image loads. No code edits are needed.
 
-The game scene uses a custom Canvas renderer with an isometric projection, depth-sorted objects, collision checks, responsive resizing, and a pixel-art palette. The canvas is resized after the world screen becomes visible, which prevents the 1 × 1 canvas issue from the first build. Settings are saved in local storage. Music remains off until you add an audio file.
+## Edit content
+
+- `index.html`: portfolio overview, buttons, and page structure
+- `style.css`: pixel-art theme, layout, fonts, and responsive styles
+- `script.js`: overworld renderer, room interiors, movement, collision, animations, field notes, rune quest, and settings
+
+The resume file lives at `assets/resume.pdf`.

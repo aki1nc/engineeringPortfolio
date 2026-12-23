@@ -1,5 +1,7 @@
-Drop your images in this folder using these names. The website swaps the placeholder panel for the image automatically:
-- profile.png
-- dum-e.jpg
-- frc-robot.jpg
-- fsae.jpg
+Add your own photographs here when ready:
+profile.png
+ dum-e.jpg
+ frc-robot.jpg
+ fsae.jpg
+
+The HTML already contains the image references and shows a pixel-art placeholder until each image exists.

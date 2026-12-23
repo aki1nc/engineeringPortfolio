@@ -257,3 +257,192 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* --------------------------------------------------------------------------
+   PIXEL-PASS: denser 16-bit texture, full-screen overworld, gold hover states
+   -------------------------------------------------------------------------- */
+:root {
+  --gold: #f0cb77;
+  --gold-hover: #f2cf78;
+  --pixel-head: "Press Start 2P", "Courier New", monospace;
+  --pixel-body: "Pixelify Sans", "Trebuchet MS", monospace;
+}
+html, body { min-height: 100%; }
+body {
+  font-family: var(--pixel-body);
+  background-color: #101a15;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(92,128,77,.08) 0 2px, transparent 2px 8px),
+    repeating-linear-gradient(90deg, rgba(92,128,77,.055) 0 2px, transparent 2px 8px),
+    repeating-conic-gradient(from 90deg, rgba(43,69,43,.10) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: .11;
+  background-image:
+    linear-gradient(rgba(8,18,12,.3) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8,18,12,.3) 1px, transparent 1px);
+  background-size: 4px 4px;
+  mix-blend-mode: multiply;
+}
+button, input, a { font-family: var(--pixel-body); }
+button, .pixel-button, .hud-button, .nav-button, .menu-link, .text-close,
+.tiny-label, .section-kicker, .title-footer, .game-hud, .game-footer,
+.control-hint, .location-prompt, .scene-label, .portfolio-nav,
+.social-links, .card-kicker, .tech-stack, .timeline-date, .footer-links,
+.copyright, .panel-topline, .auto-close-note, .settings-panel label,
+.settings-note, .portfolio-brand { font-family: var(--pixel-head); }
+
+/* The overworld is a true edge-to-edge playfield. HUD bars float over it. */
+.world-screen {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  min-height: 440px;
+  overflow: hidden;
+  background: #13261e;
+}
+.game-stage {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #193b2b;
+}
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  cursor: crosshair;
+}
+.game-hud {
+  position: absolute;
+  z-index: 8;
+  inset: 0 0 auto 0;
+  min-height: 57px;
+  padding: 0 22px;
+  background: linear-gradient(180deg, rgba(9,17,15,.94), rgba(10,20,16,.73));
+  border-bottom: 3px solid rgba(177,157,101,.65);
+  box-shadow: 0 4px 0 rgba(5,12,9,.55);
+  backdrop-filter: blur(2px);
+}
+.game-footer {
+  position: absolute;
+  z-index: 8;
+  inset: auto 0 0;
+  min-height: 27px;
+  background: linear-gradient(0deg, rgba(8,15,12,.93), rgba(8,15,12,.65));
+  border-top: 2px solid rgba(177,157,101,.45);
+  padding: 0 17px;
+}
+.scene-label { top: 75px; left: 17px; }
+.control-hint { bottom: 39px; z-index: 7; }
+.location-prompt { bottom: 84px; z-index: 8; }
+.dpad { z-index: 9; }
+.canvas-fallback { z-index: 12; }
+
+/* Tiny pixel grid and stepped panel edges on the conventional portfolio. */
+.overview-screen {
+  position: relative;
+  isolation: isolate;
+  background-color: #111d16;
+  background-image:
+    repeating-conic-gradient(#213826 0 25%, #17291d 0 50%) 0 0 / 12px 12px,
+    repeating-linear-gradient(0deg, rgba(106,139,78,.12) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(90deg, rgba(106,139,78,.10) 0 1px, transparent 1px 6px);
+}
+.overview-screen::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgba(232,208,137,.025) 0 3px, transparent 3px 9px);
+}
+.portfolio-section { position: relative; }
+.portfolio-section::before {
+  content: "";
+  display: block;
+  height: 5px;
+  margin-bottom: 24px;
+  background: repeating-linear-gradient(90deg, #536941 0 12px, #243b29 12px 18px, #7a8857 18px 22px, transparent 22px 28px);
+  opacity: .75;
+}
+.project-card, .skill-grid article, .hero-image, .timeline article {
+  image-rendering: pixelated;
+  transition: background-color .12s steps(2), border-color .12s steps(2), transform .12s steps(2), box-shadow .12s steps(2);
+}
+.project-card { border-width: 4px; box-shadow: 5px 5px 0 #080e0b, inset 0 0 0 2px rgba(220,198,133,.10); }
+.skill-grid article { border-width: 3px; }
+
+/* Every interactive surface flashes the same warm Zelda-inventory gold. */
+a:hover, button:hover, .project-card:hover, .skill-grid article:hover,
+.timeline article:hover, .hero-image:hover, .photo-placeholder:hover {
+  background-color: var(--gold-hover) !important;
+  background-image: none !important;
+  color: #1b2117 !important;
+  border-color: #fff0b5 !important;
+  box-shadow: 4px 4px 0 #080e0b, inset 0 0 0 2px rgba(105,75,31,.22);
+}
+a:hover *, button:hover *, .project-card:hover *, .skill-grid article:hover *,
+.timeline article:hover *, .hero-image:hover *, .photo-placeholder:hover * {
+  color: #1b2117 !important;
+}
+.pixel-button:hover, .hud-button:hover, .nav-button:hover, .menu-link:hover,
+.text-close:hover {
+  background: var(--gold-hover) !important;
+  color: #1b2117 !important;
+  border-color: #fff0b5 !important;
+  transform: translate(-2px,-2px);
+}
+.menu-link:hover { padding-left: 12px; }
+.project-card:hover, .skill-grid article:hover { transform: translate(-2px,-2px); }
+.social-links a, .portfolio-nav nav a, .footer-links a { display: inline-block; padding: 7px 6px; }
+
+/* Restored rune crest: a deliberately chunky, collectible-looking emblem. */
+.restored-crest-wrap { text-align: center; }
+.restored-crest {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  width: 190px;
+  height: 210px;
+  margin: 12px auto 22px;
+  color: #f4d68c;
+  background: #1e382d;
+  clip-path: polygon(18% 0,82% 0,82% 9%,94% 9%,94% 63%,85% 63%,85% 78%,68% 78%,68% 89%,50% 100%,32% 89%,32% 78%,15% 78%,15% 63%,6% 63%,6% 9%,18% 9%);
+  filter: drop-shadow(0 0 0 #f1cb73) drop-shadow(7px 7px 0 #11180f);
+  border: 0;
+  box-shadow: inset 0 0 0 7px #d7b25f;
+}
+.restored-crest::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  clip-path: polygon(18% 0,82% 0,82% 9%,94% 9%,94% 63%,85% 63%,85% 78%,68% 78%,68% 89%,50% 100%,32% 89%,32% 78%,15% 78%,15% 63%,6% 63%,6% 9%,18% 9%);
+  border: 4px solid #f1d58d;
+  background: repeating-linear-gradient(0deg, rgba(86,124,90,.18) 0 5px, transparent 5px 10px);
+}
+.restored-crest b { z-index: 1; color: #f6e8b6; font: 24px var(--pixel-head); text-shadow: 4px 4px 0 #0d1813; }
+.restored-crest small { z-index: 1; width: 150px; color: #d7c58d; font: 6px/2 var(--pixel-head); }
+.crest-crown { z-index: 1; color: #fff0b4; font: 26px var(--pixel-body); text-shadow: 3px 3px #805e2f; }
+
+@media (max-width: 620px) {
+  .game-hud { padding: 0 8px; min-height: 51px; }
+  .game-footer { min-height: 22px; }
+  .scene-label { top: 61px; left: 8px; }
+  .control-hint { bottom: 29px; }
+  .location-prompt { bottom: 77px; }
+}
