@@ -20,17 +20,27 @@ Then visit `http://localhost:5500`.
 - `ESC`: close a field note, open the pause menu, or return to the game
 - On mobile, use the on-screen directional pad
 
-## What is in this version
+## What is in this version (V8)
 
 - Expanded 84 by 70 tile village with a close-follow camera that reveals only the nearby district
 - Pixel-art tuxedo character with glasses, front/back/side facing, arm sway, idle bob, and walking motion
 - Randomized grass and tree sway, layered fog rendered both behind and in front of actors, charcoal night lighting, and pixelated lantern glow pools
 - Separate maker's work shed and horse stable, two idling horses, a tool-covered outdoor workbench, scattered stones, small electronics, and pickup/drop interactions
-- Roman basilica-inspired Guild Hall, oversized Library with an integrated reading garden, full-size interactive villagers, and a centered, aligned Hall of Records courtyard gate
-- Collision aligned with building footprints and same-size doorways, stable walls, trees, horses, workbench, lanterns, garden fountain, pond banks, benches, villagers, rocks, bushes, signs, and the Hall of Records fence
+- Medieval windmill cottage workshop, Gothic stone Library and Guild Hall with stained glass, integrated reading garden, and Capitol-inspired Hall of Records courtyard
+- Collision aligned with building footprints, stable walls, trees, horses, workbench, lanterns, fountain, pond banks, benches, rocks, bushes, signs, and the Hall of Records fence. NPCs are non-blocking so the player can walk through them.
 - Four-rune journal embedded in the player HUD. Undiscovered runes show `???`; the V7 save key starts a fresh quest and then saves discoveries in local storage
 - Shield relic that slides farther out of the altar stone as runes are recovered, plus a restored AP crest; the journal changes its task to `RETURN TO THE ALTAR` when all runes are found
 - Pixel fonts (`Press Start 2P` and `Pixelify Sans`) loaded from Google Fonts. An internet connection is needed to fetch them; local monospace fallbacks remain available.
+
+## V8 world details
+
+- Villagers use the shared road network, pause when you speak to them, and resume walking when their speech bubble closes.
+- The Library garden sits directly beside the village road network. It has fruit and blossom trees, loose flower beds, a looping pixel fountain, a koi pond, and a drifting duck.
+- The compact stable has two full-body horses that face the camera, breathe, chew, and eat from a hay trough.
+- The Workshop windmill turns slowly. The Library and Guild Hall use medieval stone architecture, slate roofs, buttresses, towers, and stained glass.
+- The altar uses stepped stone pixels instead of a smooth circular border.
+
+See `V8-CHANGELOG.md` for the full list of changes and verification notes.
 
 ## Add your photos later
 

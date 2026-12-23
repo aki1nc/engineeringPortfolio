@@ -40,7 +40,8 @@
     popupStarted: 0,
     reducedMotion: localStorage.getItem("reduced-motion") === "true",
     now: 0,
-    speechBubble: null
+    speechBubble: null,
+    talkingNpcId: null
   };
   state.altarLift = state.found.size * 7;
 
@@ -57,7 +58,13 @@
     {x:7,y:7,w:3.8,d:2.8,roof:'#342d2b',wall:'#776650',trim:'#a88b5b',label:'THE INN'},
     {x:77,y:7,w:3.8,d:2.8,roof:'#2d3938',wall:'#727b68',trim:'#a89a70',label:'COTTAGE'},
     {x:7,y:64,w:3.8,d:2.8,roof:'#3b302d',wall:'#82725b',trim:'#b79a65',label:'FARMWORK'},
-    {x:77,y:64,w:3.8,d:2.8,roof:'#2e3834',wall:'#78806f',trim:'#b09b70',label:'WOODSHED'}
+    {x:77,y:64,w:3.8,d:2.8,roof:'#2e3834',wall:'#78806f',trim:'#b09b70',label:'WOODSHED'},
+    {x:29.5,y:10.5,w:4.3,d:3.2,roof:'#473333',wall:'#79634c',trim:'#b18b60',label:'TANNER'},
+    {x:54.5,y:10.0,w:4.4,d:3.2,roof:'#303b3b',wall:'#77806e',trim:'#bca47a',label:'HERBALIST'},
+    {x:7.2,y:39.0,w:4.1,d:3.1,roof:'#40332d',wall:'#79664e',trim:'#b69667',label:'MILLER'},
+    {x:77.0,y:44.5,w:4.3,d:3.2,roof:'#303a34',wall:'#7a795f',trim:'#bca477',label:'CARTWRIGHT'},
+    {x:29.5,y:66.0,w:4.2,d:3.0,roof:'#43322e',wall:'#7c6953',trim:'#b08e62',label:'GARDENER'},
+    {x:53.5,y:67.0,w:4.3,d:3.1,roof:'#303b39',wall:'#7c806e',trim:'#b49d73',label:'FLETCHER'}
   ];
 
   const grassClumps = Array.from({length:1650},(_,i)=>{
@@ -80,7 +87,7 @@
     {a:[74.2,29.2],b:[73.2,33.3],width:.88}, {a:[73.2,33.3],b:[80.5,33.3],width:.82},
     {a:[21,20.5],b:[28,20.5],width:.82}, {a:[17,21.2],b:[12.5,21.6],width:.82},
     {a:[17,20.5],b:[20.0,21.3],width:.78}, {a:[20.0,21.3],b:[20.8,23.0],width:.78},
-    {a:[20.8,23.0],b:[16.5,24.0],width:.72},
+    {a:[20.8,23.0],b:[16.5,24.0],width:.72}, {a:[20.8,23.0],b:[17,21.2],width:.78},
     {a:[42,35],b:[35,37],width:.9}, {a:[42,35],b:[49,37],width:.9}
   ];
 
@@ -139,10 +146,10 @@
     {x:18.8,y:22.9,kind:"flowers",phase:3.4},{x:15.3,y:22.4,kind:"flowers",phase:4.4}
   ];
 
-  const stable = {x:28.2,y:16.8,w:6.6,d:4.8};
+  const stable = {x:28.4,y:16.65,w:4.9,d:3.65};
   const horses = [
-    {x:26.8,y:17.25,phase:.4,coat:"#7b4a31",mane:"#241b18"},
-    {x:29.5,y:17.25,phase:2.3,coat:"#8d8a82",mane:"#34383a"}
+    {x:27.25,y:16.28,phase:.4,coat:"#855035",mane:"#241b18",mark:"#e0c8a5"},
+    {x:29.55,y:16.28,phase:2.3,coat:"#a09b8e",mane:"#34383a",mark:"#eee0c5"}
   ];
   const worldItems = [
     {id:"servo",x:10.2,y:22.9,name:"MICRO SERVO",kind:"servo",color:"#c6a36b"},
@@ -153,17 +160,28 @@
   ];
   const workbench = {x:20.25,y:21.45};
   const sandbox = {x:12.6,y:24.2,w:8.2,d:3.7};
-  const windmill = {x:23.7,y:22.0};
+  const windmill = {x:23.55,y:16.15};
   const park = {x:72.0,y:29.8,w:18.0,h:13.0};
+  const parkTrees = [
+    {x:64.8,y:26.3,variant:1,phase:.4,fruit:"blossom"},
+    {x:80.1,y:26.1,variant:2,phase:1.7,fruit:"apple"},
+    {x:64.7,y:36.0,variant:0,phase:2.9,fruit:"plum"},
+    {x:80.2,y:36.4,variant:1,phase:4.1,fruit:"blossom"}
+  ];
+  const parkFlowerBeds = [
+    [66.1,27.8,"#c58e9c"],[67.5,36.0,"#dfb66d"],[70.0,25.7,"#b88eb4"],
+    [76.5,25.8,"#d9b86e"],[78.8,34.8,"#c48f9b"],[66.0,32.0,"#d4c17d"],
+    [75.0,37.2,"#b994bd"],[79.1,31.0,"#d2ad73"],[69.0,37.0,"#d6b8a1"]
+  ];
   // Villagers roam the connected village paths. Readers remain seated in the library garden.
   const parkVisitors = [
-    {id:"gardener",x:55,y:25,phase:.3,kind:"walker",speed:.62,path:[[55,25],[67,22.45],[68.5,24.5],[70.5,27.5],[74.2,29.2],[73.2,33.3],[80.5,33.3],[73.2,33.3],[70.5,27.5],[55,25]],pathIndex:0,coat:"#596c5b",skin:"#c58c68",hair:"#332b25",line:"Have you heard of Aniket Patil? They say he can turn sketches into machines."},
-    {id:"courier",x:42,y:49,phase:2.2,kind:"walker",speed:.72,path:[[42,49],[30,55],[17,59.2],[30,55],[42,49],[50,62],[64,66.2],[67,62]],pathIndex:0,coat:"#6b5360",skin:"#d0a078",hair:"#42352c",line:"Aniket built a tiny robot arm. That's pretty cool."},
+    {id:"gardener",x:55,y:25,phase:.3,kind:"walker",speed:.62,path:[[55,25],[67,22.45],[68.5,24.5],[70.5,27.5],[74.2,29.2],[73.2,33.3],[80.5,33.3],[73.2,33.3],[74.2,29.2],[70.5,27.5],[68.5,24.5],[67,22.45],[55,25]],pathIndex:0,coat:"#596c5b",skin:"#c58c68",hair:"#332b25",line:"Have you heard of Aniket Patil? They say he can turn sketches into machines."},
+    {id:"courier",x:42,y:49,phase:2.2,kind:"walker",speed:.72,path:[[42,49],[30,55],[17,59.2],[30,55],[42,49],[50,62],[64,66.2],[67,62],[67,59.7],[67,62],[64,66.2],[50,62],[42,49]],pathIndex:0,coat:"#6b5360",skin:"#d0a078",hair:"#42352c",line:"Aniket built a tiny robot arm. That's pretty cool."},
     {id:"traveler",x:42,y:30,phase:4.1,kind:"walker",speed:.58,path:[[42,30],[30,25],[42,30],[55,25],[42,30]],pathIndex:0,coat:"#465b70",skin:"#b98160",hair:"#211f20",line:"The village says Aniket never gives up on a design."},
-    {id:"maker",x:20.4,y:23.1,phase:1.2,kind:"walker",speed:.46,path:[[20.4,23.1],[17,21.2],[12.5,21.6],[17,21.2],[20.4,23.1]],pathIndex:0,coat:"#6a6448",skin:"#d1a27e",hair:"#6b4c36",line:"Every good idea starts with a little tinkering."},
+    {id:"maker",x:20.4,y:23.1,phase:1.2,kind:"walker",speed:.46,path:[[20.4,23.1],[16.5,24.0],[20.8,23.0],[17,21.2],[12.5,21.6],[17,21.2],[20.8,23.0],[20.4,23.1]],pathIndex:0,coat:"#6a6448",skin:"#d1a27e",hair:"#6b4c36",line:"Every good idea starts with a little tinkering."},
     {id:"reader",x:68.7,y:32.8,phase:2.8,kind:"reader",coat:"#6b5360",skin:"#d0a078",hair:"#42352c",line:"Aniket built a tiny robot arm. That's pretty cool."},
     {id:"reader-south",x:73.7,y:35.0,phase:5.3,kind:"reader",coat:"#6f6748",skin:"#d1a27e",hair:"#6b4c36",line:"Good things happen when curiosity meets patience."},
-    {id:"elder",x:66.5,y:34.5,phase:3.4,kind:"walker",speed:.42,path:[[66.5,34.5],[73.2,33.3],[80.5,33.3],[73.2,33.3],[74.2,29.2],[66.5,34.5]],pathIndex:0,coat:"#6e5646",skin:"#c58f70",hair:"#b4b0a0",line:"A village is built one thoughtful detail at a time."}
+    {id:"elder",x:78.5,y:33.3,phase:3.4,kind:"walker",speed:.42,path:[[78.5,33.3],[80.5,33.3],[73.2,33.3],[74.2,29.2],[70.5,27.5],[74.2,29.2],[73.2,33.3],[78.5,33.3]],pathIndex:0,coat:"#6e5646",skin:"#c58f70",hair:"#b4b0a0",line:"A village is built one thoughtful detail at a time."}
   ];
   const recordsEnclosure = {x:67,y:54.5,halfW:8.65,halfH:7.45,gate:2.35};
 
@@ -752,6 +770,28 @@
     }
     ctx.fillStyle='#9ac76a';ctx.fillRect(x-15*s+sway,cy-39*s,8*s,4*s);ctx.fillRect(x+12*s+sway,cy-17*s,7*s,4*s);
   }
+  function drawParkTree(tree,time){
+    const x=Math.round(tree.x*TOP_TILE_W),y=Math.round(tree.y*TOP_TILE_H);
+    const sway=state.reducedMotion?0:Math.round(Math.sin(time*.0011+tree.phase)*2);
+    ctx.fillStyle='rgba(4,13,10,.38)';ctx.fillRect(x-31,y+4,64,12);
+    ctx.fillStyle='#34271f';ctx.fillRect(x-7,y-25,14,39);ctx.fillStyle='#765037';ctx.fillRect(x-3,y-22,5,33);
+    const blocks=[[-27,-33,34,28],[-12,-51,34,30],[8,-36,30,29],[-33,-13,34,25],[4,-11,32,25],[-9,-66,26,24]];
+    for(let i=0;i<blocks.length;i++){
+      const [bx,by,bw,bh]=blocks[i];ctx.fillStyle=i%2?'#254b35':'#1c402e';ctx.fillRect(x+bx+sway,y+by,bw,bh);
+      ctx.fillStyle=i%2?'#3d6b43':'#315a3a';ctx.fillRect(x+bx+4+sway,y+by+3,bw-10,Math.max(5,bh-9));
+      ctx.fillStyle='#78945a';ctx.fillRect(x+bx+7+sway,y+by+4,7,4);
+    }
+    // Fruit and blossoms are bright little accents visible against the dark canopy.
+    for(let i=0;i<8;i++){
+      const fx=x+(-22+hashNoise(tree.x,tree.y,i+4)*52)+sway;
+      const fy=y+(-52+hashNoise(tree.y,tree.x,i+20)*48);
+      if(tree.fruit==='blossom'){
+        ctx.fillStyle=i%2?'#c88fa1':'#e0b7bf';ctx.fillRect(fx,fy,5,5);ctx.fillRect(fx-2,fy+2,3,3);ctx.fillRect(fx+3,fy+2,3,3);ctx.fillStyle='#e7d28c';ctx.fillRect(fx+1,fy+2,2,2);
+      }else{
+        ctx.fillStyle=tree.fruit==='plum'?'#705080':'#b6503c';ctx.fillRect(fx,fy,6,7);ctx.fillStyle='#8ba35d';ctx.fillRect(fx+3,fy-3,3,3);
+      }
+    }
+  }
   function drawGrassClump(clump,time){
     const x=Math.round(clump.x*TOP_TILE_W),y=Math.round(clump.y*TOP_TILE_H);
     const sway=state.reducedMotion?0:Math.round(Math.sin(time*(Math.PI*2)/(690+clump.phase%290)+clump.phase)*2);
@@ -774,65 +814,98 @@
     // Foundation stones and timber framing are shared, but each landmark gets its own silhouette.
     for(let xx=l+15;xx<l+w-12;xx+=30){ctx.fillStyle='#343a34';ctx.fillRect(xx,t+h-10,25,6);ctx.fillStyle='#8c8068';ctx.fillRect(xx+3,t+h-12,8,2);}
     if(style==="guild"){
-      // The Guild Hall is an ancient order-house: cathedral-scale stonework without religious symbols.
-      ctx.fillStyle='#171d20';ctx.fillRect(l-22,t+4,w+44,h*.75);
-      ctx.fillStyle='#343d40';ctx.fillRect(l-14,t+9,w+28,h*.58);
-      ctx.fillStyle='#5e655e';ctx.fillRect(l-8,t+14,w+16,11);
-      // Tall crenellated side towers and slate spires.
-      for(const tx of [l+24,l+w-24]){
-        ctx.fillStyle='#20292b';ctx.fillRect(tx-22,t-46,44,h*.88);
-        ctx.fillStyle='#59615a';ctx.fillRect(tx-17,t-39,34,h*.82);
-        ctx.fillStyle='#252d30';ctx.fillRect(tx-25,t-54,50,13);
-        for(let i=0;i<5;i++){ctx.fillStyle=i%2?'#333e40':'#687068';ctx.fillRect(tx-22+i*11,t-68+(i<2?i*7:(4-i)*7),11,10);}
-        ctx.fillStyle='#9b9279';ctx.fillRect(tx-4,t-77,8,10);ctx.fillRect(tx-2,t-86,4,9);
+      // The Guild Hall is a fortified medieval keep: tall slate roofs, stone wings, and stained glass.
+      ctx.fillStyle='#1b2021';ctx.fillRect(l-25,t+25,w+50,h*.78);
+      ctx.fillStyle='#777767';ctx.fillRect(l-16,t+34,w+32,h*.64);
+      ctx.fillStyle='#4e514c';ctx.fillRect(l-8,t+42,w+16,h*.58);
+      // Rear keep rises above the main hall with a steep tiled roof.
+      ctx.fillStyle='#252b2b';ctx.fillRect(x-108,t-62,216,h*.68);
+      ctx.fillStyle='#8d8775';ctx.fillRect(x-98,t-56,196,h*.62);
+      ctx.fillStyle='#565951';ctx.fillRect(x-88,t-47,176,h*.57);
+      ctx.fillStyle='#302a2a';polygon([{x:x-121,y:t-62},{x:x-82,y:t-105},{x:x+82,y:t-105},{x:x+121,y:t-62}],'#342b2c','#191d1d',4);
+      ctx.fillStyle='#6c4b42';ctx.fillRect(x-82,t-99,164,9);
+      for(let xx=x-75;xx<x+75;xx+=18){ctx.fillStyle='#98745a';ctx.fillRect(xx,t-96,12,4);}
+      // Uneven side towers, each with a stepped roof and stone cap.
+      for(const side of [-1,1]){
+        const tx=x+side*(w*.39);
+        ctx.fillStyle='#282d2d';ctx.fillRect(tx-34,t-36,68,h*.88);
+        ctx.fillStyle='#77796d';ctx.fillRect(tx-27,t-29,54,h*.80);
+        ctx.fillStyle='#474c49';ctx.fillRect(tx-20,t-19,40,h*.73);
+        ctx.fillStyle='#2c2729';polygon([{x:tx-43,y:t-36},{x:tx-28,y:t-71},{x:tx+28,y:t-71},{x:tx+43,y:t-36}],'#463338','#1d2020',3);
+        ctx.fillStyle='#80604c';ctx.fillRect(tx-29,t-70,58,7);
+        ctx.fillStyle='#a89a7c';ctx.fillRect(tx-4,t-82,8,12);ctx.fillRect(tx-2,t-91,4,10);
+        // Arrow-slit and stained-glass tower windows.
+        ctx.fillStyle='#1a2529';ctx.fillRect(tx-10,t+22,20,53);
+        ctx.fillStyle='#bf8c55';ctx.fillRect(tx-7,t+27,14,42);
+        ctx.fillStyle='#5b7180';ctx.fillRect(tx-4,t+29,4,38);ctx.fillStyle='#7f5262';ctx.fillRect(tx,t+29,4,38);
+        ctx.fillStyle='#d1b477';ctx.fillRect(tx-9,t+46,18,3);
       }
-      // Long dark roof, ridges, and buttress shoulders.
-      ctx.fillStyle='#20292c';ctx.fillRect(l+42,t-19,w-84,42);
-      ctx.fillStyle='#414a4a';ctx.fillRect(l+50,t-25,w-100,10);
-      for(let i=0;i<8;i++){const xx=l+55+i*((w-110)/7);ctx.fillStyle='#657068';ctx.fillRect(xx,t-18,3,36);}
-      // Gothic pointed windows with amber stained glass.
-      const cols=7;
-      for(let i=0;i<cols;i++){
-        const wx=l+42+i*((w-84)/(cols-1));
-        ctx.fillStyle='#171e20';ctx.fillRect(wx-12,t+35,24,68);ctx.fillRect(wx-8,t+23,16,18);
-        ctx.fillStyle=i%2?'#987b51':'#b49a66';ctx.fillRect(wx-7,t+42,14,51);
-        ctx.fillStyle='#263236';ctx.fillRect(wx-2,t+42,4,51);ctx.fillRect(wx-7,t+64,14,3);
+      // Central facade with buttresses and carved stone courses.
+      ctx.fillStyle='#aaa087';ctx.fillRect(l+28,t+8,w-56,12);
+      ctx.fillStyle='#777c70';ctx.fillRect(l+34,t+20,w-68,h*.58);
+      for(let xx=l+42;xx<l+w-38;xx+=38){
+        ctx.fillStyle='#434a47';ctx.fillRect(xx,t+28,9,h*.48);
+        ctx.fillStyle='#b1a48a';ctx.fillRect(xx-4,t+25,17,6);ctx.fillRect(xx-2,t+h*.55,13,6);
       }
-      // Entry arch, buttresses, and guild crest.
-      ctx.fillStyle='#151b1d';ctx.fillRect(x-53,t+h-94,106,96);ctx.fillRect(x-39,t+h-110,78,24);
-      ctx.fillStyle='#7c7969';ctx.fillRect(x-47,t+h-91,94,90);ctx.fillRect(x-37,t+h-105,74,18);
-      ctx.fillStyle='#1b2426';ctx.fillRect(x-31,t+h-83,62,82);ctx.fillRect(x-22,t+h-96,44,20);
-      ctx.fillStyle='#bda574';ctx.fillRect(x-4,t+h-81,8,80);ctx.fillRect(x-15,t+h-60,30,4);
-      ctx.fillStyle='#b79b65';ctx.fillRect(x-17,t+3,34,26);ctx.fillStyle='#293b3b';ctx.fillRect(x-12,t+8,24,16);drawPixelCrest(x,t+18,.34);
-      for(const bx of [l+4,l+w-12]){ctx.fillStyle='#303a3a';ctx.fillRect(bx,t+45,18,h*.43);ctx.fillStyle='#888675';ctx.fillRect(bx+5,t+47,8,h*.40);}
-      ctx.fillStyle='#9a8e72';ctx.fillRect(l+7,t+h-11,w-14,7);
+      // Long row of pointed stained-glass windows, with leaded panes and stone mullions.
+      for(let i=0;i<7;i++){
+        const wx=l+58+i*((w-116)/6),wy=t+45;
+        ctx.fillStyle='#252d30';ctx.fillRect(wx-14,wy,28,67);ctx.fillRect(wx-9,wy-10,18,14);
+        ctx.fillStyle=i%3===0?'#8b5360':i%3===1?'#54778a':'#b18a50';ctx.fillRect(wx-9,wy+5,18,53);
+        ctx.fillStyle='#d9c08b';ctx.fillRect(wx-2,wy+3,4,56);ctx.fillRect(wx-9,wy+28,18,4);
+        ctx.fillStyle='#293a42';ctx.fillRect(wx-7,wy+7,5,18);ctx.fillRect(wx+2,wy+34,5,19);
+      }
+      // Stone steps, high parapets, crenels, and guild crest.
+      ctx.fillStyle='#303635';ctx.fillRect(l-10,t+2,w+20,13);
+      for(let xx=l-5;xx<l+w+5;xx+=24){ctx.fillStyle='#9b967f';ctx.fillRect(xx,t-5,12,13);}
+      ctx.fillStyle='#aaa087';ctx.fillRect(l+7,t+h-13,w-14,9);
+      ctx.fillStyle='#242b2b';ctx.fillRect(x-32,t+12,64,38);ctx.fillStyle='#c3ae7f';ctx.fillRect(x-27,t+17,54,28);drawPixelCrest(x,t+31,.42);
+      // Side buttress shadows make the silhouette feel heavy and old.
+      for(const bx of [l+8,l+w-22]){ctx.fillStyle='#353b39';ctx.fillRect(bx,t+55,14,h*.44);ctx.fillStyle='#b4aa8e';ctx.fillRect(bx+4,t+58,5,h*.41);}
     }else if(style==="library"){
-      // A civic-scale modern library: broad glass curtain wall, visible stacks, and a deep roof canopy.
-      ctx.fillStyle='#202a2d';ctx.fillRect(l-18,t+5,w+36,h*.82);
-      ctx.fillStyle='#46585a';ctx.fillRect(l-10,t+13,w+20,h*.66);
-      ctx.fillStyle='#27383a';ctx.fillRect(l+7,t+26,w-14,h*.53);
-      // Floor-to-ceiling window bays with shelves readable behind the glass.
-      for(let i=0;i<9;i++){
-        const wx=l+24+i*((w-48)/8);
-        ctx.fillStyle='#121d20';ctx.fillRect(wx-24,t+31,44,h*.49);
-        ctx.fillStyle=i%3===0?'#7e997f':'#a28a5d';ctx.fillRect(wx-20,t+36,36,h*.43);
-        ctx.fillStyle='#1b2a2b';ctx.fillRect(wx-15,t+44,4,h*.30);ctx.fillRect(wx-5,t+44,4,h*.30);ctx.fillRect(wx+6,t+44,4,h*.30);
-        ctx.fillStyle='#d7bb7d';ctx.fillRect(wx-20,t+36,36,3);
-        ctx.fillStyle='#243333';ctx.fillRect(wx-2,t+31,3,h*.49);
+      // Grand medieval library inspired by stone collegiate halls and old European civic libraries.
+      ctx.fillStyle='#242a28';ctx.fillRect(l-24,t+27,w+48,h*.78);
+      ctx.fillStyle='#807e6e';ctx.fillRect(l-15,t+35,w+30,h*.68);
+      ctx.fillStyle='#555b55';ctx.fillRect(l-5,t+47,w+10,h*.58);
+      // Main roof is steep, tiled, and broken into several gables instead of a flat canopy.
+      ctx.fillStyle='#282526';polygon([{x:l-26,y:t+32},{x:x-15,y:t-75},{x:x+15,y:t-75},{x:l+w+26,y:t+32}],'#332b2b','#171c1b',4);
+      ctx.fillStyle='#725044';polygon([{x:l-10,y:t+27},{x:x-8,y:t-62},{x:x+8,y:t-62},{x:l+w+10,y:t+27}],'#58403a','#241f1e',3);
+      for(let row=0;row<7;row++){
+        const yy=t-53+row*12,half=(row+1)*((w*.52)/7);
+        for(let xx=x-half;xx<x+half;xx+=22){ctx.fillStyle=(row+Math.floor(xx/22))%3===0?'#a17a59':'#795344';ctx.fillRect(xx,yy,17,5);ctx.fillStyle='rgba(223,187,130,.20)';ctx.fillRect(xx+2,yy,7,2);}
       }
-      // Long roof lip and high clerestory windows.
-      ctx.fillStyle='#161f22';ctx.fillRect(l-24,t-15,w+48,30);
-      ctx.fillStyle='#6b7169';ctx.fillRect(l-17,t-17,w+34,7);
-      for(let xx=l+8;xx<l+w-5;xx+=31){ctx.fillStyle='#bca577';ctx.fillRect(xx,t-10,18,4);}
-      // Central library sign and large double entrance.
-      ctx.fillStyle='#1a2425';ctx.fillRect(x-100,t-43,200,25);ctx.strokeStyle='#bca77a';ctx.lineWidth=3;ctx.strokeRect(x-100,t-43,200,25);
-      ctx.fillStyle='#ead7a4';ctx.font='10px "Press Start 2P", monospace';ctx.textAlign='center';ctx.fillText('LIBRARY',x,t-27);
-      ctx.fillStyle='#161f21';ctx.fillRect(x-61,t+h-95,122,96);ctx.fillStyle='#b6a17a';ctx.fillRect(x-54,t+h-91,108,88);
-      ctx.fillStyle='#273b3d';ctx.fillRect(x-45,t+h-84,42,79);ctx.fillRect(x+3,t+h-84,42,79);
-      ctx.fillStyle='#d6c18e';ctx.fillRect(x-3,t+h-85,6,82);ctx.fillRect(x-42,t+h-48,84,4);
-      // Book emblems and stone stairs.
-      ctx.fillStyle='#a88b5b';ctx.fillRect(l+24,t+8,25,7);ctx.fillRect(l+w-49,t+8,25,7);
-      ctx.fillStyle='#d4c08f';ctx.fillRect(x-80,t+h-8,160,6);ctx.fillRect(x-67,t+h-2,134,5);
+      ctx.fillStyle='#a18d70';ctx.fillRect(l-21,t+29,w+42,8);
+      // Two projecting gabled wings give the building a real library silhouette.
+      for(const side of [-1,1]){
+        const gx=x+side*w*.31,gw=w*.34;
+        ctx.fillStyle='#2a2b28';polygon([{x:gx-gw/2-12,y:t+51},{x:gx,y:t-8},{x:gx+gw/2+12,y:t+51}],'#403332','#1d2220',3);
+        ctx.fillStyle='#7d7767';ctx.fillRect(gx-gw/2,t+48,gw,h*.40);
+        ctx.fillStyle='#a49a7e';ctx.fillRect(gx-gw/2-7,t+47,gw+14,7);
+      }
+      // Stone buttresses, carved courses and broad ground-level plinth.
+      for(let xx=l+12;xx<l+w-4;xx+=68){
+        ctx.fillStyle='#3b413d';ctx.fillRect(xx,t+56,22,h*.47);
+        ctx.fillStyle='#b7ad91';ctx.fillRect(xx-5,t+52,32,7);ctx.fillRect(xx-3,t+h*.58,28,6);
+      }
+      for(let yy=t+72;yy<t+h-22;yy+=22){ctx.fillStyle='rgba(33,40,37,.34)';ctx.fillRect(l-10,yy,w+20,3);}
+      // Tall leaded stained-glass windows with visible warm book stacks behind them.
+      for(let i=0;i<9;i++){
+        const wx=l+38+i*((w-76)/8),wy=t+70;
+        ctx.fillStyle='#202929';ctx.fillRect(wx-19,wy,38,73);ctx.fillRect(wx-12,wy-13,24,17);
+        ctx.fillStyle=i%3===0?'#81586e':i%3===1?'#4c7480':'#b08a50';ctx.fillRect(wx-13,wy+6,26,55);
+        ctx.fillStyle='#dfc98e';ctx.fillRect(wx-2,wy+5,4,58);ctx.fillRect(wx-13,wy+31,26,4);
+        ctx.fillStyle='#25393b';ctx.fillRect(wx-10,wy+10,7,17);ctx.fillRect(wx+3,wy+38,7,17);
+        ctx.fillStyle='#b7a078';ctx.fillRect(wx-17,wy+69,34,5);
+      }
+      // A side reading tower and carved book crest above the main entrance.
+      ctx.fillStyle='#454b46';ctx.fillRect(l+w-110,t-17,74,82);ctx.fillStyle='#8e8873';ctx.fillRect(l+w-103,t-10,60,72);
+      ctx.fillStyle='#33292a';polygon([{x:l+w-118,y:t-17},{x:l+w-73,y:t-64},{x:l+w-28,y:t-17}],'#4c3634','#211f1d',3);
+      ctx.fillStyle='#a18b67';ctx.fillRect(l+w-76,t-57,6,38);
+      // Central library sign and stone steps.
+      ctx.fillStyle='#1b2220';ctx.fillRect(x-99,t-101,198,26);ctx.strokeStyle='#c0a979';ctx.lineWidth=3;ctx.strokeRect(x-99,t-101,198,26);
+      ctx.fillStyle='#ead7a4';ctx.font='10px "Press Start 2P", monospace';ctx.textAlign='center';ctx.fillText('LIBRARY',x,t-85);
+      ctx.fillStyle='#343a36';ctx.fillRect(x-81,t+h-16,162,11);ctx.fillStyle='#c0b292';ctx.fillRect(x-74,t+h-10,148,8);
+      ctx.fillStyle='#a88b5b';ctx.fillRect(x-22,t+21,44,6);ctx.fillRect(x-17,t+28,34,4);
     }else if(style==="records"){
       // U.S. Capitol-inspired civic building: central rotunda and dome, balanced wings, and colonnade.
       ctx.fillStyle='#55574f';ctx.fillRect(l-18,t+30,w+36,h*.52);
@@ -879,32 +952,49 @@
       for(let i=0;i<9;i++){const cx=x-112+i*28;ctx.fillStyle='#393f3b';ctx.fillRect(cx-6,t+55,12,h*.31);ctx.fillStyle='#e2d7bc';ctx.fillRect(cx-4,t+57,8,h*.29);}
       ctx.fillStyle='#b3a98d';ctx.fillRect(x-132,t+h-13,264,7);ctx.fillRect(x-114,t+h-6,228,5);
     }else if(style==="workshop"){
-      // A cozy hobbit-like craft cottage, built into a mossy earth bank.
-      ctx.fillStyle='#253326';ctx.fillRect(l-20,t+17,w+40,h-10);
-      ctx.fillStyle='#596247';ctx.fillRect(l-12,t+20,w+24,h-28);
-      ctx.fillStyle='#846d4c';ctx.fillRect(l+8,t+34,w-16,h-50);
-      ctx.fillStyle='#473b2d';ctx.fillRect(l+15,t+40,w-30,h-57);
-      // Turf roof, rounded earth mound, layered sod and scattered moss pixels.
-      ctx.fillStyle='#18271e';ctx.fillRect(l-27,t-12,w+54,46);
-      ctx.fillStyle='#29472d';ctx.fillRect(l-20,t-23,w+40,25);
-      ctx.fillStyle='#3e6039';ctx.fillRect(l-12,t-31,w+24,14);
-      for(let i=0;i<34;i++){
-        const mx=l-12+((i*47)%(w+20)),my=t-29+((i*13)%12);
-        ctx.fillStyle=i%3?'#70854d':'#98a85c';ctx.fillRect(mx,my,5+(i%4),3);
+      // Medieval half-timbered craft cottage with a steep, shingled roof and mossy earth-bank edges.
+      ctx.fillStyle='#202720';ctx.fillRect(l-24,t+18,w+48,h-12);
+      ctx.fillStyle='#615640';ctx.fillRect(l-12,t+27,w+24,h-35);
+      ctx.fillStyle='#847052';ctx.fillRect(l+8,t+39,w-16,h-51);
+      // Steep peaked roof, layered like an old mill cottage instead of a flat rectangle.
+      polygon([{x:l-27,y:t+43},{x:x,y:t-67},{x:l+w+27,y:t+43}], '#211d1a','#171614',4);
+      polygon([{x:l-17,y:t+39},{x:x,y:t-54},{x:l+w+17,y:t+39}], '#49332d','#2a211d',3);
+      polygon([{x:l-7,y:t+34},{x:x,y:t-41},{x:l+w+7,y:t+34}], '#6b4938','#3b2a23',2);
+      for(let row=0;row<7;row++){
+        const yy=t-47+row*12,half=18+row*((w+28)/14);
+        for(let xx=x-half;xx<x+half;xx+=18){
+          ctx.fillStyle=(row+Math.floor(xx/18))%3===0?'#a07b52':(row%2?'#76513b':'#684638');
+          ctx.fillRect(xx,yy,14,5);ctx.fillStyle='rgba(220,183,122,.2)';ctx.fillRect(xx+2,yy,7,2);
+        }
       }
-      // Dark exposed beams and stones around the facade.
-      for(let xx=l+8;xx<l+w-7;xx+=42){ctx.fillStyle='#40392c';ctx.fillRect(xx,t+30,7,h-43);ctx.fillStyle='#b08b58';ctx.fillRect(xx+2,t+35,2,h-55);}
-      ctx.fillStyle='#59624b';ctx.fillRect(l-5,t+h-20,w+10,11);
-      for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#777d5a':'#8d875d';ctx.fillRect(l+i*(w/8),t+h-17,18,7);}
-      // Round porthole windows with warm glass.
-      for(const wx of [x-w*.30,x+w*.30]){
-        ctx.fillStyle='#201d18';ctx.fillRect(wx-17,t+h-82,34,34);ctx.fillRect(wx-11,t+h-88,22,6);
-        ctx.fillStyle='#ba9458';ctx.fillRect(wx-12,t+h-77,24,24);ctx.fillStyle='#f3d18a';ctx.fillRect(wx-7,t+h-72,14,14);
-        ctx.fillStyle='#4b3b29';ctx.fillRect(wx-2,t+h-82,4,34);ctx.fillRect(wx-15,t+h-67,30,4);
+      // Heavy timber verge boards trace the roof pitch.
+      ctx.strokeStyle='#30251d';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(l-25,t+42);ctx.lineTo(x,t-65);ctx.lineTo(l+w+25,t+42);ctx.stroke();
+      ctx.strokeStyle='#a07b52';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(l-18,t+38);ctx.lineTo(x,t-55);ctx.lineTo(l+w+18,t+38);ctx.stroke();
+      // Half-timber framing and pale plaster infill.
+      ctx.fillStyle='#30251d';ctx.fillRect(l+9,t+24,9,h-37);ctx.fillRect(l+w-18,t+24,9,h-37);
+      ctx.fillRect(l+9,t+50,w-18,7);ctx.fillRect(l+9,t+h-39,w-18,8);
+      ctx.fillStyle='#b08a5d';ctx.fillRect(l+12,t+27,3,h-45);ctx.fillRect(l+w-15,t+27,3,h-45);
+      // Stone foundation and rough moss pixels.
+      for(let i=0;i<16;i++){
+        const bx=l+12+((i*53)%(w-24)),by=t+h-28+((i*11)%14);
+        ctx.fillStyle=i%3?'#55574a':'#91856a';ctx.fillRect(bx,by,13,6);
       }
-      // A little chimney and overgrown vine pixels.
-      ctx.fillStyle='#4a4035';ctx.fillRect(l+w-73,t-47,25,35);ctx.fillStyle='#8c7654';ctx.fillRect(l+w-78,t-52,35,7);
-      ctx.fillStyle='#557044';ctx.fillRect(l+15,t+4,8,35);ctx.fillRect(l+23,t+16,18,5);ctx.fillRect(l+w-29,t+7,7,37);
+      for(let i=0;i<26;i++){
+        const mx=l+((i*71)%(w+8))-4,my=t-18+((i*17)%13);
+        ctx.fillStyle=i%3?'#647447':'#9aa364';ctx.fillRect(mx,my,4+(i%3),3);
+      }
+      // Two small leaded casement windows, a timber awning, and climbing ivy.
+      for(const wx of [x-w*.29,x+w*.29]){
+        ctx.fillStyle='#28231c';ctx.fillRect(wx-16,t+h-84,32,31);
+        ctx.fillStyle='#bc945b';ctx.fillRect(wx-12,t+h-80,24,23);
+        ctx.fillStyle='#f0ca7d';ctx.fillRect(wx-8,t+h-76,16,15);
+        ctx.fillStyle='#4c3827';ctx.fillRect(wx-2,t+h-80,4,23);ctx.fillRect(wx-12,t+h-69,24,4);
+      }
+      ctx.fillStyle='#4c3827';ctx.fillRect(x+55,t+8,7,27);ctx.fillRect(x+46,t+12,25,5);
+      ctx.fillStyle='#74864d';ctx.fillRect(l+22,t+34,5,28);ctx.fillRect(l+27,t+48,14,4);ctx.fillRect(l+w-35,t+30,5,34);
+      // Chimney stack with warm smoke pixels.
+      ctx.fillStyle='#35332b';ctx.fillRect(l+w-67,t-50,25,38);ctx.fillStyle='#87765b';ctx.fillRect(l+w-72,t-54,35,7);
+      ctx.fillStyle='rgba(190,190,167,.20)';ctx.fillRect(l+w-69,t-67,11,5);ctx.fillRect(l+w-61,t-76,8,4);
     }else{
       // Small village cottages have uneven timber beams and patched slate roofs.
       ctx.fillStyle='#292b25';ctx.fillRect(l-7,t+7,w+14,h-12);
@@ -938,32 +1028,31 @@
 
   function drawHorse(horse,time){
     const p=topPoint(horse.x,horse.y),x=p.x,y=p.y;
-    const breath=state.reducedMotion?0:Math.round(Math.sin(time*.0015+horse.phase)*1.2);
-    const look=(time/1000+horse.phase)%6.4>4.1?Math.sin((time/1000+horse.phase-4.1)*1.25):0;
-    const headX=x+Math.round(look*4),headY=y+17+breath;
-    const coat=horse.coat||'#7b4a31',mane=horse.mane||'#241b18';
-    ctx.fillStyle='rgba(2,4,4,.50)';ctx.fillRect(x-27,y+20,54,8);
-    // Four legs with visible joints and hooves.
-    ctx.fillStyle=coat;ctx.fillRect(x-18,y-1,8,27);ctx.fillRect(x+10,y-1,8,27);
-    ctx.fillRect(x-16,y+5,7,23);ctx.fillRect(x+9,y+5,7,23);
-    ctx.fillStyle='#211b18';ctx.fillRect(x-19,y+24,10,5);ctx.fillRect(x+9,y+24,10,5);
-    // Broad barrel, haunches and shoulders build a recognizable equine silhouette.
-    ctx.fillStyle='#181716';ctx.fillRect(x-22,y-19,44,34);
-    ctx.fillStyle=coat;ctx.fillRect(x-19,y-18,38,30);ctx.fillRect(x-24,y-12,9,18);ctx.fillRect(x+15,y-12,9,18);
-    ctx.fillStyle=horse.coat==='#8d8a82'?'#a6a39a':'#96603d';ctx.fillRect(x-14,y-18,25,7);ctx.fillRect(x-10,y+5,20,5);
-    // Neck slopes forward toward the camera, with a heavy pixel mane.
-    ctx.fillStyle='#181716';ctx.fillRect(x-12,y-5,24,29);ctx.fillRect(x-9,y+3,23,25);
-    ctx.fillStyle=coat;ctx.fillRect(x-9,y-4,18,25);ctx.fillRect(x-7,y+5,20,17);
-    ctx.fillStyle=mane;ctx.fillRect(x-9,y-8,7,26);ctx.fillRect(x-7,y+7,7,16);ctx.fillRect(x-12,y+14,8,10);
-    // Forward-facing head, ears, eyes, muzzle and a small blaze.
-    ctx.fillStyle='#171514';ctx.fillRect(headX-12,headY-13,24,25);ctx.fillRect(headX-9,headY-20,6,10);ctx.fillRect(headX+3,headY-20,6,10);
-    ctx.fillStyle=coat;ctx.fillRect(headX-9,headY-12,18,21);ctx.fillRect(headX-7,headY+4,14,8);
-    ctx.fillStyle=mane;ctx.fillRect(headX-9,headY-14,18,6);ctx.fillRect(headX-12,headY-8,5,16);
-    ctx.fillStyle='#f0dfbf';ctx.fillRect(headX-2,headY-10,4,13);
-    ctx.fillStyle='#151719';ctx.fillRect(headX-8,headY-5,3,3);ctx.fillRect(headX+5,headY-5,3,3);
-    ctx.fillStyle='#2b201c';ctx.fillRect(headX-5,headY+8,10,4);ctx.fillStyle='#b68b6c';ctx.fillRect(headX-3,headY+8,6,2);
-    // A quiet ear flick and head turn every few seconds.
-    if(!state.reducedMotion&&Math.sin(time*.003+horse.phase)>.94){ctx.fillStyle='#a88a6b';ctx.fillRect(headX-9,headY-22,4,3);}
+    const breath=state.reducedMotion?0:Math.round(Math.sin(time*.0014+horse.phase)*1.2);
+    const chew=state.reducedMotion?0:Math.round(Math.max(0,Math.sin(time*.003+horse.phase))*3);
+    const look=!state.reducedMotion&&Math.sin(time*.00055+horse.phase)>.72?2:0;
+    const coat=horse.coat||'#855035',mane=horse.mane||'#241b18',mark=horse.mark||'#e0c8a5';
+    // Strong four-legged silhouette and barrel-shaped body, sized to fill one stall bay.
+    ctx.fillStyle='rgba(2,4,4,.48)';ctx.fillRect(x-33,y+31,66,8);
+    ctx.fillStyle='#1a1715';ctx.fillRect(x-25,y+3,10,31);ctx.fillRect(x+15,y+3,10,31);ctx.fillRect(x-21,y+8,9,27);ctx.fillRect(x+12,y+8,9,27);
+    ctx.fillStyle=coat;ctx.fillRect(x-23,y-30+breath,46,39);ctx.fillRect(x-28,y-22+breath,10,25);ctx.fillRect(x+18,y-22+breath,10,25);
+    ctx.fillStyle=mark;ctx.fillRect(x-15,y-26,30,5);ctx.fillRect(x-11,y+1,22,4);
+    // Shoulder and neck angle forward toward the hay trough.
+    ctx.fillStyle='#171514';ctx.fillRect(x-14,y-27,28,38);ctx.fillRect(x-11,y-18,24,34);
+    ctx.fillStyle=coat;ctx.fillRect(x-10,y-27,20,34);ctx.fillRect(x-8,y-13,17,25);
+    ctx.fillStyle=mane;ctx.fillRect(x-11,y-32,8,36);ctx.fillRect(x-8,y-18,7,24);ctx.fillRect(x+4,y-25,6,18);
+    // Head dips forward and down as the horse eats. Both eyes and ears remain clear.
+    const hx=x+look,hy=y+16+chew;
+    ctx.fillStyle='#171514';ctx.fillRect(hx-13,hy-14,26,26);ctx.fillRect(hx-10,hy+5,20,11);
+    ctx.fillStyle=coat;ctx.fillRect(hx-10,hy-12,20,22);ctx.fillRect(hx-8,hy+6,16,8);
+    ctx.fillStyle=mane;ctx.fillRect(hx-10,hy-15,20,7);ctx.fillRect(hx-12,hy-9,5,15);
+    ctx.fillStyle=mark;ctx.fillRect(hx-2,hy-10,4,15);
+    ctx.fillStyle='#161514';ctx.fillRect(hx-8,hy-5,3,3);ctx.fillRect(hx+5,hy-5,3,3);
+    ctx.fillStyle='#2b201c';ctx.fillRect(hx-5,hy+10,10,4);
+    // Ears and a tail flick make the horse read as an animal, not a floating mask.
+    ctx.fillStyle=coat;ctx.fillRect(hx-10,hy-23,5,10);ctx.fillRect(hx+5,hy-23,5,10);
+    ctx.fillStyle=mane;ctx.fillRect(x-29,y-17,5,22);ctx.fillRect(x-32,y+2,5,10);
+    if(!state.reducedMotion&&Math.sin(time*.002+horse.phase)>.96){ctx.fillStyle='#d8c39b';ctx.fillRect(hx-3,hy-25,6,3);}
   }
   function drawWorkbench(){
     const p=topPoint(workbench.x,workbench.y),x=p.x,y=p.y;
@@ -998,16 +1087,44 @@
   }
   function drawWorkshopWindmill(time){
     const p=topPoint(windmill.x,windmill.y),x=p.x,y=p.y;
-    ctx.fillStyle='rgba(2,4,4,.42)';ctx.fillRect(x-18,y+8,36,7);
-    ctx.fillStyle='#302a22';ctx.fillRect(x-7,y-76,14,84);ctx.fillStyle='#8b7654';ctx.fillRect(x-4,y-73,5,75);
-    ctx.fillStyle='#514434';ctx.fillRect(x-16,y-62,32,6);ctx.fillRect(x-13,y-32,26,6);
-    const angle=state.reducedMotion?0:time*.00020;
-    ctx.save();ctx.translate(x,y-78);ctx.rotate(angle);
-    for(let i=0;i<4;i++){
-      ctx.rotate(Math.PI/2);ctx.fillStyle='#211f1b';ctx.fillRect(-5,-57,10,53);ctx.fillRect(-10,-57,20,8);
-      ctx.fillStyle='#a8895b';ctx.fillRect(-3,-53,6,43);ctx.fillStyle='#d0b681';ctx.fillRect(-2,-49,3,33);
+    // A proper medieval mill tower attached visually to the workshop district.
+    ctx.fillStyle='rgba(2,4,4,.48)';ctx.fillRect(x-67,y+52,134,18);
+    ctx.fillStyle='#242725';ctx.fillRect(x-58,y-49,116,112);
+    ctx.fillStyle='#8b8067';ctx.fillRect(x-49,y-42,98,101);
+    ctx.fillStyle='#56594f';ctx.fillRect(x-42,y-34,84,92);
+    // Timber frame and pale masonry infill.
+    ctx.fillStyle='#3b2c22';ctx.fillRect(x-47,y-28,8,82);ctx.fillRect(x+39,y-28,8,82);ctx.fillRect(x-42,y+4,84,7);ctx.fillRect(x-42,y+43,84,7);
+    ctx.fillStyle='#a9936b';ctx.fillRect(x-32,y-23,64,4);ctx.fillRect(x-32,y-11,64,3);
+    for(let row=0;row<5;row++)for(let col=0;col<6;col++){
+      ctx.fillStyle=(row+col)%3===0?'#a99a78':'#716d59';ctx.fillRect(x-33+col*11,y-5+row*10,8,7);
     }
-    ctx.restore();ctx.fillStyle='#171a19';ctx.fillRect(x-9,y-87,18,18);ctx.fillStyle='#d0b681';ctx.fillRect(x-5,y-83,10,10);ctx.fillStyle='#f2dda5';ctx.fillRect(x-2,y-80,4,4);
+    // Narrow arched mill windows.
+    for(const wx of [x-24,x+19]){
+      ctx.fillStyle='#292522';ctx.fillRect(wx-8,y+13,16,32);ctx.fillRect(wx-5,y+8,10,8);
+      ctx.fillStyle='#c58f4c';ctx.fillRect(wx-5,y+17,10,22);ctx.fillStyle='#f3d08a';ctx.fillRect(wx-2,y+18,4,18);
+      ctx.fillStyle='#40362b';ctx.fillRect(wx-1,y+17,2,22);
+    }
+    // Steep timber roof and cap.
+    ctx.fillStyle='#211e1d';polygon([{x:x-66,y:y-48},{x:x,y:y-105},{x:x+66,y:y-48}],'#3d2c29','#1c1c1a',4);
+    ctx.fillStyle='#765141';polygon([{x:x-52,y:y-50},{x:x,y:y-93},{x:x+52,y:y-50}],'#6d4b3d','#2b2420',3);
+    for(let row=0;row<4;row++){
+      const yy=y-84+row*10,half=12+row*13;
+      for(let xx=x-half;xx<x+half;xx+=15){ctx.fillStyle=(row+Math.floor(xx/15))%2?'#99704e':'#81563f';ctx.fillRect(xx,yy,11,4);}
+    }
+    // Rotating four-sail rotor with broad lattice canvas, like a working old village mill.
+    const angle=state.reducedMotion?0:time*.00017;
+    ctx.save();ctx.translate(x,y-112);ctx.rotate(angle);
+    for(let i=0;i<4;i++){
+      ctx.rotate(Math.PI/2);
+      ctx.fillStyle='#2a211b';ctx.fillRect(-8,-109,16,105);ctx.fillRect(-22,-105,44,12);
+      ctx.fillStyle='#b9a47b';ctx.fillRect(-5,-102,10,87);ctx.fillRect(-17,-103,34,7);
+      ctx.fillStyle='#d8c99e';ctx.fillRect(-3,-98,6,77);
+      for(let yy=-91;yy<-18;yy+=18){ctx.fillStyle='#6e563d';ctx.fillRect(-15,yy,30,4);ctx.fillRect(-9,yy+5,18,3);}
+      ctx.fillStyle='#6c5039';ctx.fillRect(-20,-108,40,7);
+    }
+    ctx.restore();
+    ctx.fillStyle='#1a1c1a';ctx.fillRect(x-17,y-129,34,34);ctx.fillStyle='#a48b60';ctx.fillRect(x-12,y-124,24,24);ctx.fillStyle='#d3ba83';ctx.fillRect(x-5,y-117,10,10);
+    ctx.fillStyle='#30241d';ctx.fillRect(x-5,y-144,10,17);ctx.fillStyle='#c1aa7d';ctx.fillRect(x-3,y-152,6,10);
   }
   function drawWorkshopTrinkets(){
     worldItems.forEach(item=>{
@@ -1024,26 +1141,34 @@
   function drawWorkshopStable(time){
     const x=stable.x*TOP_TILE_W,y=stable.y*TOP_TILE_H,w=stable.w*TOP_TILE_W,h=stable.d*TOP_TILE_H;
     const l=x-w/2,t=y-h/2;
-    ctx.fillStyle='rgba(2,6,6,.55)';ctx.fillRect(l-12,t+14,w+24,h+18);
-    // Smaller freestanding shed: open front, stalls pushed behind the horses.
-    ctx.fillStyle='#2b241d';ctx.fillRect(l,t+7,w,h-10);
-    ctx.fillStyle='#624b32';ctx.fillRect(l+9,t+14,w-18,h-27);
-    ctx.fillStyle='#1c211d';ctx.fillRect(l+15,t+20,w-30,h-36);
-    ctx.fillStyle='#8b6b45';ctx.fillRect(l-5,t+4,10,h-6);ctx.fillRect(l+w-5,t+4,10,h-6);
-    ctx.fillStyle='#b08b58';ctx.fillRect(l-9,t+1,w+18,8);
-    // Deep roof with exposed rafters; the lower frontage stays open to the camera.
-    ctx.fillStyle='#171e1c';ctx.fillRect(l-15,t-17,w+30,23);ctx.fillStyle='#3a3a30';ctx.fillRect(l-10,t-25,w+20,12);
-    ctx.fillStyle='#6c553c';ctx.fillRect(l-4,t-30,w+8,7);
-    for(let xx=l+7;xx<l+w-5;xx+=20){ctx.fillStyle='#95764d';ctx.fillRect(xx,t-16,5,18);}
-    // Back stall partitions and doors.
-    for(let i=1;i<2;i++){const sx=l+i*w/2;ctx.fillStyle='#8d6e48';ctx.fillRect(sx-4,t+20,8,h-30);ctx.fillStyle='#c1a06b';ctx.fillRect(sx-7,t+19,14,5);}
-    ctx.fillStyle='#211d18';ctx.fillRect(l+12,t+h-27,w-24,6);ctx.fillStyle='#b18b58';ctx.fillRect(l+12,t+h-25,w-24,4);
-    // Stable sign and straw tucked against the rear wall.
-    ctx.fillStyle='#3b2c20';ctx.fillRect(x-2,t-45,4,24);ctx.fillStyle='#8e6b42';ctx.fillRect(x-61,t-53,122,15);
-    ctx.fillStyle='#dbc18a';ctx.fillRect(x-56,t-50,112,8);ctx.fillStyle='#29251d';ctx.font='7px "Press Start 2P", monospace';ctx.textAlign='center';ctx.fillText('STABLE',x,t-44);
-    for(const [hx,hy] of [[l+24,t+h-33],[l+w-49,t+h-33]]){ctx.fillStyle='#98743d';ctx.fillRect(hx,hy,25,13);ctx.fillStyle='#d3b36b';ctx.fillRect(hx+3,hy-3,18,4);}
+    // Compact two-bay stable: warm plank interior, shallow roof and an open front for the horses.
+    ctx.fillStyle='rgba(2,5,5,.52)';ctx.fillRect(l-10,t+17,w+20,h+19);
+    ctx.fillStyle='#2b211b';ctx.fillRect(l,t+10,w,h-7);
+    ctx.fillStyle='#6e5033';ctx.fillRect(l+8,t+17,w-16,h-24);
+    ctx.fillStyle='#38291f';ctx.fillRect(l+14,t+23,w-28,h-37);
+    // Rear wall boards and warm stall partitions.
+    for(let yy=t+29;yy<t+h-25;yy+=12){ctx.fillStyle='rgba(194,150,91,.18)';ctx.fillRect(l+17,yy,w-34,3);}
+    ctx.fillStyle='#987047';ctx.fillRect(x-3,t+20,7,h-46);ctx.fillStyle='#c19a63';ctx.fillRect(x-5,t+19,11,5);
+    // Roof has real pitched eaves and pixel shingles, rather than a flat black slab.
+    ctx.fillStyle='#171c1a';ctx.fillRect(l-15,t+1,w+30,18);
+    ctx.fillStyle='#4c3930';ctx.fillRect(l-12,t-7,w+24,12);ctx.fillRect(l-6,t-13,w+12,8);
+    for(let xx=l-5;xx<l+w+3;xx+=17){ctx.fillStyle='#846044';ctx.fillRect(xx,t-5,12,4);ctx.fillStyle='#b08a58';ctx.fillRect(xx+2,t-5,5,2);}
+    ctx.fillStyle='#2b211a';ctx.fillRect(l-8,t+7,8,h-5);ctx.fillRect(l+w,t+7,8,h-5);
+    ctx.fillStyle='#b18b58';ctx.fillRect(l-10,t+6,12,6);ctx.fillRect(l+w-2,t+6,12,6);
+    // Low front rail leaves the horses' heads and hay clearly visible.
+    ctx.fillStyle='#493322';ctx.fillRect(l+8,t+h-22,w-16,6);ctx.fillStyle='#b18a55';ctx.fillRect(l+8,t+h-20,w-16,3);
+    // Stable sign and small hay bundles at the back corners.
+    ctx.fillStyle='#3b2c20';ctx.fillRect(x-2,t-39,4,24);ctx.fillStyle='#755439';ctx.fillRect(x-61,t-47,122,15);
+    ctx.fillStyle='#d2b47b';ctx.fillRect(x-56,t-44,112,8);ctx.fillStyle='#29251d';ctx.font='7px "Press Start 2P", monospace';ctx.textAlign='center';ctx.fillText('STABLE',x,t-38);
+    for(const hx of [l+19,l+w-43]){ctx.fillStyle='#9b793e';ctx.fillRect(hx,t+25,24,14);ctx.fillStyle='#d4b36c';ctx.fillRect(hx+3,t+22,18,4);ctx.fillStyle='#776039';ctx.fillRect(hx+6,t+29,3,7);}
+    // Shared feeding trough: horses lean over this front edge to eat.
+    const ty=y+.45*TOP_TILE_H;
+    ctx.fillStyle='#211a14';ctx.fillRect(x-83,ty+8,166,14);ctx.fillStyle='#62462a';ctx.fillRect(x-80,ty,160,12);
+    ctx.fillStyle='#bc955b';ctx.fillRect(x-77,ty+2,154,5);ctx.fillStyle='#d3b46d';ctx.fillRect(x-73,ty-4,146,5);
+    for(let i=0;i<24;i++){const bx=x-70+i*6;ctx.fillStyle=i%3?'#d2b86f':'#8e9a55';ctx.fillRect(bx,ty-8-(i%3)*2,4,5);}
+    ctx.fillStyle='#282019';ctx.fillRect(x-70,ty+12,7,17);ctx.fillRect(x+63,ty+12,7,17);
   }
-  function drawStableSignAndHay(){ /* details are drawn as part of the stable sprite */ }
+  function drawStableSignAndHay(){ /* hay and sign are included in drawWorkshopStable */ }
 
   function drawWorldItem(item){
     const p=topPoint(item.x,item.y),x=p.x,y=p.y;
@@ -1055,38 +1180,43 @@
     else{ctx.fillStyle='#f0d18b';ctx.fillRect(x-2,y-12,4,8);ctx.fillRect(x-7,y-8,14,3);}
   }
   function drawPark(time){
-    const x=park.x*TOP_TILE_W,y=park.y*TOP_TILE_H,w=park.w*TOP_TILE_W,h=park.h*TOP_TILE_H,l=x-w/2,t=y-h/2,r=x+w/2,b=y+h/2;
-    // No hedge perimeter: the garden is continuous with the village grass and stone paths.
-    ctx.fillStyle='rgba(41,61,43,.24)';ctx.fillRect(l,t,w,h);
-    for(let i=0;i<145;i++){
-      const px=l+12+hashNoise(i,park.y,3)*(w-24),py=t+12+hashNoise(park.x,i,5)*(h-24);
-      ctx.fillStyle=i%5===0?'#82915d':i%3===0?'#3e6042':'#506b49';ctx.fillRect(px,py,4+(i%4)*2,3+(i%2));
+    const x=park.x*TOP_TILE_W,y=park.y*TOP_TILE_H,w=park.w*TOP_TILE_W,h=park.h*TOP_TILE_H,l=x-w/2,t=y-h/2;
+    ctx.fillStyle='rgba(48,68,45,.20)';ctx.fillRect(l,t,w,h);
+    // Fine grass and small pixel flowers soften the lawn without drawing a border around it.
+    for(let i=0;i<190;i++){
+      const px=l+10+hashNoise(i,park.y,3)*(w-20),py=t+10+hashNoise(park.x,i,5)*(h-20);
+      ctx.fillStyle=i%7===0?'#b69b6c':i%5===0?'#8d9c62':i%3===0?'#3e6042':'#506b49';ctx.fillRect(px,py,3+(i%4)*2,3+(i%2));
     }
-    // A connected flagstone promenade enters from the library, passes beside the fountain,
-    // then bends around the west/south edge of the pond. It never crosses the water.
-    const gardenPath=[[67.0,24.2],[68.5,25.1],[70.5,27.5],[74.2,29.2],[73.2,33.3],[80.5,33.3]];
-    ctx.lineCap='square';ctx.lineJoin='miter';
-    const traceGardenPath=()=>{ctx.beginPath();const first=topPoint(gardenPath[0][0],gardenPath[0][1]);ctx.moveTo(first.x,first.y);for(const node of gardenPath.slice(1)){const q=topPoint(node[0],node[1]);ctx.lineTo(q.x,q.y);}};
-    traceGardenPath();ctx.strokeStyle='#3a3b34';ctx.lineWidth=48;ctx.stroke();
-    traceGardenPath();ctx.strokeStyle='#777361';ctx.lineWidth=39;ctx.stroke();
-    traceGardenPath();ctx.strokeStyle='#969078';ctx.lineWidth=3;ctx.stroke();
-    // Offset paving slabs make the walk read as hand-laid stone, not a flat stripe.
-    for(let i=0;i<gardenPath.length-1;i++){
-      const a=topPoint(gardenPath[i][0],gardenPath[i][1]),bq=topPoint(gardenPath[i+1][0],gardenPath[i+1][1]);
-      const dx=bq.x-a.x,dy=bq.y-a.y,len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len;
-      for(let d=22;d<len-14;d+=34){const qx=a.x+dx*d/len,qy=a.y+dy*d/len;ctx.fillStyle='#aaa188';ctx.fillRect(qx+px*12-5,qy+py*12-2,13,3);ctx.fillStyle='#55564d';ctx.fillRect(qx-px*13-4,qy-py*13-2,11,3);}
-    }
-    ctx.lineCap='butt';
-    // Central stone fountain, assembled from stepped pixel tiers.
+    // The existing central village flagstone network runs through the garden. No duplicate paving strip.
+    // Pixel fountain with two curved animated jets and a stepped catching basin.
     const fx=(park.x-2.1)*TOP_TILE_W,fy=(park.y-.4)*TOP_TILE_H;
-    ctx.fillStyle='rgba(1,5,6,.45)';ctx.fillRect(fx-57,fy+26,114,15);
-    ctx.fillStyle='#313a37';ctx.fillRect(fx-57,fy-5,114,39);ctx.fillRect(fx-48,fy-14,96,12);
-    ctx.fillStyle='#858577';ctx.fillRect(fx-49,fy-9,98,29);ctx.fillRect(fx-42,fy-18,84,11);
-    ctx.fillStyle='#343f3d';ctx.fillRect(fx-35,fy-6,70,20);ctx.fillStyle='#5c7675';ctx.fillRect(fx-30,fy-5,60,14);
-    ctx.fillStyle='#9bb5ae';ctx.fillRect(fx-24,fy-4,48,5);
-    ctx.fillStyle='#9aa08c';ctx.fillRect(fx-9,fy-40,18,28);ctx.fillRect(fx-5,fy-52,10,14);ctx.fillRect(fx-2,fy-61,4,11);
-    ctx.fillStyle='#b8d0c5';ctx.fillRect(fx-3,fy-58,6,8);ctx.fillRect(fx-13,fy-37,5,8);ctx.fillRect(fx+8,fy-33,5,7);
-    // Koi pond on the eastern side, with pixel-stone bank and moving fish.
+    ctx.fillStyle='rgba(1,5,6,.48)';ctx.fillRect(fx-62,fy+25,124,16);
+    ctx.fillStyle='#292f2c';ctx.fillRect(fx-59,fy-7,118,40);ctx.fillRect(fx-49,fy-17,98,12);
+    ctx.fillStyle='#77796d';ctx.fillRect(fx-51,fy-10,102,29);ctx.fillRect(fx-42,fy-20,84,12);
+    ctx.fillStyle='#343f3d';ctx.fillRect(fx-34,fy-8,68,18);ctx.fillStyle='#4e6966';ctx.fillRect(fx-29,fy-7,58,13);
+    ctx.fillStyle='#9bb5ae';ctx.fillRect(fx-23,fy-5,46,4);
+    ctx.fillStyle='#878d7e';ctx.fillRect(fx-10,fy-39,20,26);ctx.fillRect(fx-6,fy-53,12,15);ctx.fillRect(fx-3,fy-62,6,10);
+    ctx.fillStyle='#c6d9c8';ctx.fillRect(fx-2,fy-59,4,7);
+    const fountainPhase=state.reducedMotion?0:time*.0009;
+    const drawJet=(direction,phase)=>{
+      for(let i=0;i<16;i++){
+        const u=(i/16+phase)%1;
+        const xx=fx+direction*(5+u*36);
+        const yy=fy-59-Math.sin(u*Math.PI)*31+u*45;
+        const size=i%4===0?5:3;
+        ctx.fillStyle=i%3===0?'#d2e7d7':'#73aeb0';ctx.fillRect(Math.round(xx/2)*2,Math.round(yy/2)*2,size,size+1);
+        if(i%5===0){ctx.fillStyle='rgba(198,225,209,.7)';ctx.fillRect(xx+direction*4,yy+5,3,3);}
+      }
+    };
+    drawJet(-1,(fountainPhase)%1);drawJet(1,(fountainPhase+.42)%1);
+    // Water splashes sparkle where the curved streams meet the basin.
+    for(let i=0;i<7;i++){
+      const pulse=state.reducedMotion?0:Math.sin(time*.004+i*1.7)*3;
+      const sx=fx+(i%2?1:-1)*(23+i*4),sy=fy+9+(i%3)*3;
+      ctx.fillStyle=i%2?'#a9d0c5':'#d1dfc2';ctx.fillRect(sx+pulse,sy-(i%3)*2,3,4);
+    }
+    ctx.fillStyle='rgba(168,204,191,.38)';ctx.fillRect(fx-25,fy+13,50,3);
+    // Koi pond on the eastern side, with a stone lip and moving pixel fish.
     const px=(park.x+5.5)*TOP_TILE_W,py=(park.y+.2)*TOP_TILE_H;
     ctx.fillStyle='rgba(2,5,8,.48)';ctx.fillRect(px-119,py-67,238,134);
     ctx.fillStyle='#5a6155';ctx.fillRect(px-116,py-64,232,128);ctx.fillRect(px-105,py-72,210,8);ctx.fillRect(px-105,py+64,210,8);
@@ -1094,17 +1224,21 @@
     ctx.fillStyle='#42747a';ctx.fillRect(px-72,py-39,130,4);ctx.fillRect(px-42,py+29,112,4);ctx.fillStyle='#6b8b85';ctx.fillRect(px-80,py-19,39,3);ctx.fillRect(px+25,py+13,46,3);
     const fish=(ox,oy,phase,col)=>{const fx2=px+ox+Math.sin(time*.0011+phase)*13,fy2=py+oy+Math.cos(time*.0015+phase)*5;ctx.fillStyle=col;ctx.fillRect(fx2-8,fy2-3,15,7);ctx.fillRect(fx2+6,fy2-1,5,3);ctx.fillRect(fx2-12,fy2-5,5,4);ctx.fillStyle='#f4e4bf';ctx.fillRect(fx2-3,fy2-2,3,3);};
     fish(-50,-15,.4,'#d77b4d');fish(32,23,2.1,'#e6d6b2');fish(60,-25,3.7,'#ca684d');
-    // A small duck paddles near the south-east bank.
     const duckX=px+78+Math.sin(time*.0007)*9,duckY=py+39+Math.cos(time*.001)*3;
     ctx.fillStyle='#e2d7ae';ctx.fillRect(duckX-9,duckY-4,17,10);ctx.fillRect(duckX+4,duckY-11,8,10);ctx.fillStyle='#f1c56f';ctx.fillRect(duckX+11,duckY-7,7,3);ctx.fillStyle='#26251f';ctx.fillRect(duckX+8,duckY-9,2,2);
-    // Reading benches sit beside the garden path, not behind a hedge.
+    // Benches with readers remain in the park, with clear walking space beside them.
     for(const [bx,by] of [[68.7,32.8],[73.7,35.0]]){
       const bp=topPoint(bx,by);ctx.fillStyle='#2f251d';ctx.fillRect(bp.x-34,bp.y-8,68,10);ctx.fillRect(bp.x-28,bp.y+2,7,15);ctx.fillRect(bp.x+21,bp.y+2,7,15);
       ctx.fillStyle='#a07b4e';ctx.fillRect(bp.x-37,bp.y-13,74,8);ctx.fillStyle='#d0b17a';ctx.fillRect(bp.x-30,bp.y-12,60,3);
     }
-    // Low flower beds and clipped shrubs frame the fountain without enclosing the park.
-    for(const [bx,by] of [[65.2,26.2],[68.0,35.2],[78.2,25.2],[79.1,35.0]]){
-      const bp=topPoint(bx,by);ctx.fillStyle='#332b21';ctx.fillRect(bp.x-18,bp.y-4,36,13);ctx.fillStyle='#2d5338';ctx.fillRect(bp.x-15,bp.y-14,30,13);ctx.fillStyle='#819456';ctx.fillRect(bp.x-8,bp.y-17,8,5);ctx.fillRect(bp.x+5,bp.y-12,7,4);
+    // Flower beds are loose pixel clusters, not squared-off hedge borders.
+    for(const [bx,by,color] of parkFlowerBeds){
+      const bp=topPoint(bx,by);
+      for(let i=0;i<7;i++){
+        const px2=bp.x-13+(i*17)%28,py2=bp.y-8+Math.floor(i/3)*7;
+        ctx.fillStyle='#31543a';ctx.fillRect(px2,py2+4,3,8);
+        ctx.fillStyle=i%2?color:'#d9c48a';ctx.fillRect(px2-2,py2,6,5);ctx.fillStyle='#f1dda2';ctx.fillRect(px2,py2+1,2,2);
+      }
     }
   }
   function drawParkVisitor(n,time){
@@ -1161,42 +1295,50 @@
   function drawTopAltar(time){
     const x=Math.round(altar.x*TOP_TILE_W),y=Math.round(altar.y*TOP_TILE_H);
     const progress=state.found.size,complete=progress===4;
-    // Dark ritual clearing and concentric moss-covered stones.
-    ctx.fillStyle='rgba(5,10,11,.55)';ctx.beginPath();ctx.ellipse(x,y+8,138,82,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#1b2928';ctx.beginPath();ctx.ellipse(x,y+3,119,71,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#303b38';ctx.beginPath();ctx.ellipse(x,y,103,61,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#59615a';ctx.beginPath();ctx.ellipse(x,y-4,82,47,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#2a3432';ctx.beginPath();ctx.ellipse(x,y-7,66,37,0,0,Math.PI*2);ctx.fill();
-    // Broken rune stones on the rim.
-    for(let i=0;i<12;i++){
-      const a=i*Math.PI/6,rx=x+Math.cos(a)*99,ry=y+Math.sin(a)*54;
-      ctx.fillStyle=i%2?'#4a554d':'#747866';ctx.fillRect(rx-8,ry-5,16,10);ctx.fillStyle='#1b2927';ctx.fillRect(rx-5,ry+3,11,3);
+    // Orthogonal stepped stones replace the old smooth oval, keeping the altar fully pixel-art.
+    const ring=[
+      {x:x-52,y:y-76},{x:x+52,y:y-76},{x:x+52,y:y-64},{x:x+83,y:y-64},
+      {x:x+83,y:y-48},{x:x+105,y:y-48},{x:x+105,y:y+40},{x:x+84,y:y+40},
+      {x:x+84,y:y+58},{x:x+48,y:y+58},{x:x+48,y:y+72},{x:x-49,y:y+72},
+      {x:x-49,y:y+58},{x:x-84,y:y+58},{x:x-84,y:y+41},{x:x-105,y:y+41},
+      {x:x-105,y:y-43},{x:x-83,y:y-43},{x:x-83,y:y-62},{x:x-52,y:y-62}
+    ];
+    ctx.fillStyle='rgba(3,7,8,.58)';ctx.fillRect(x-112,y-66,224,146);
+    polygon(ring,'#1a2422','#111a18',3);
+    ctx.fillStyle='#303b36';ctx.fillRect(x-83,y-49,166,99);ctx.fillRect(x-65,y-62,130,11);ctx.fillRect(x-64,y+50,128,10);
+    ctx.fillStyle='#586258';ctx.fillRect(x-59,y-42,118,82);ctx.fillRect(x-74,y-28,148,54);
+    ctx.fillStyle='#252f2c';ctx.fillRect(x-47,y-34,94,67);ctx.fillRect(x-58,y-21,116,40);
+    // Broken flagstones are rectangular chips, never smooth arcs.
+    for(let i=0;i<18;i++){
+      const side=i%4,offset=Math.floor(i/4);
+      const bx=side===0?x-91+offset*27:side===1?x+65:side===2?x-75+offset*27:x-88;
+      const by=side===0?y-58:side===1?y-49+offset*24:side===2?y+53:y-46+offset*24;
+      ctx.fillStyle=i%2?'#657063':'#858876';ctx.fillRect(bx,by,13+(i%3)*3,7+(i%2)*3);
+      ctx.fillStyle='#29332e';ctx.fillRect(bx+3,by+5,8,2);
     }
-    // The relic is drawn first, then the stone covers its lower half. Each rune lifts it farther out.
-    const lift=state.altarLift;
-    ctx.fillStyle='#12191a';ctx.fillRect(x-18,y-61-lift,36,8);ctx.fillRect(x-22,y-53-lift,44,31);ctx.fillRect(x-16,y-22-lift,32,12);ctx.fillRect(x-7,y-10-lift,14,8);
-    ctx.fillStyle='#a88b54';ctx.fillRect(x-14,y-57-lift,28,5);ctx.fillRect(x-18,y-51-lift,36,25);ctx.fillRect(x-12,y-25-lift,24,10);ctx.fillRect(x-5,y-14-lift,10,5);
-    ctx.fillStyle='#263c40';ctx.fillRect(x-11,y-50-lift,22,26);ctx.fillStyle='#c6b37b';ctx.fillRect(x-3,y-47-lift,6,18);ctx.fillRect(x-8,y-40-lift,16,5);
-    ctx.fillStyle='#e0c98c';ctx.fillRect(x-2,y-64-lift,4,6);
-    // Broken rock face and moss conceal the shield's lower section.
-    ctx.fillStyle='#151c1b';ctx.fillRect(x-29,y-27,58,35);
-    ctx.fillStyle='#8a8c79';ctx.fillRect(x-22,y-32,44,15);ctx.fillRect(x-17,y-42,34,12);
-    ctx.fillStyle='#46534d';ctx.fillRect(x-18,y-24,36,36);ctx.fillRect(x-13,y+10,26,11);ctx.fillRect(x-6,y+20,12,8);
-    ctx.fillStyle='#6e7963';ctx.fillRect(x-22,y-26,8,5);ctx.fillRect(x+13,y-29,9,5);
-    // Four rune sockets brighten individually as the fragments return.
-    const colors=['#d7b66f','#8eb3a5','#b4a0d1','#c98e72'];
+    // Rune inlays cut into the inner stones.
     for(let i=0;i<4;i++){
-      const a=i*Math.PI/2-Math.PI/4,sx=x+Math.cos(a)*55,sy=y+Math.sin(a)*30;
-      ctx.fillStyle=progress>i?colors[i]:'#202c2a';ctx.fillRect(sx-7,sy-7,14,14);
-      ctx.fillStyle=progress>i?'#fff0b8':'#0c1414';ctx.fillRect(sx-3,sy-3,6,6);
+      const rx=x-42+i*28,ry=y+26;
+      ctx.fillStyle=state.found.size>i?'#edcf87':'#596453';ctx.fillRect(rx-5,ry-5,10,10);
+      ctx.fillStyle='#242d29';ctx.fillRect(rx-2,ry-3,4,7);
     }
-    if(complete){
-      const pulse=state.reducedMotion?0:Math.round(Math.sin(time*.006)*2);
-      drawPixelCrest(x,y-86+pulse,1.18);
-      ctx.fillStyle=`rgba(238,201,119,${.12+.08*Math.sin(time*.004)})`;ctx.fillRect(x-82,y-133,164,5);
+    // Relic shield rises from the rock in small increments as runes return.
+    const lift=state.altarLift;
+    ctx.fillStyle='#101718';ctx.fillRect(x-21,y-65-lift,42,9);ctx.fillRect(x-25,y-57-lift,50,35);ctx.fillRect(x-18,y-22-lift,36,12);
+    ctx.fillStyle='#9f8150';ctx.fillRect(x-17,y-61-lift,34,6);ctx.fillRect(x-21,y-54-lift,42,29);ctx.fillRect(x-14,y-25-lift,28,9);
+    ctx.fillStyle='#263b40';ctx.fillRect(x-14,y-52-lift,28,25);ctx.fillStyle='#d0ba7d';ctx.fillRect(x-3,y-49-lift,6,18);ctx.fillRect(x-10,y-42-lift,20,4);
+    ctx.fillStyle='#e0c98c';ctx.fillRect(x-2,y-68-lift,4,6);
+    // Pixel-cut stone face overlaps the shield's base so it looks lodged in the altar.
+    ctx.fillStyle='#151d1b';ctx.fillRect(x-34,y-25,68,40);ctx.fillStyle='#777e6d';ctx.fillRect(x-26,y-33,52,15);ctx.fillRect(x-21,y-42,42,12);
+    ctx.fillStyle='#414e46';ctx.fillRect(x-23,y-24,46,39);ctx.fillRect(x-17,y+14,34,12);ctx.fillRect(x-7,y+25,14,7);
+    ctx.fillStyle='#87906e';ctx.fillRect(x-25,y-26,9,5);ctx.fillRect(x+16,y-31,9,6);
+    if(complete&&!state.reducedMotion){
+      for(let i=0;i<9;i++){
+        const px=x-48+((i*19+Math.floor(time*.018))%96),py=y-62+((i*23)%112);
+        ctx.fillStyle=`rgba(226,196,123,${.35+.3*Math.sin(time*.004+i)})`;ctx.fillRect(px,py,3,3);
+      }
     }
   }
-
   function drawPixelCrest(x,y,scale=1){
     const u=4*scale;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
     // Eight-bit shield silhouette with gold edge, dark enamel, and AP monogram.
@@ -1381,6 +1523,7 @@
     drawFogTop(time,left,top,right,bottom);
     const objects=[];
     trees.forEach(t=>objects.push({depth:t.y+.4,draw:()=>drawTopTree(t,time)}));
+    parkTrees.forEach(t=>objects.push({depth:t.y+.42,draw:()=>drawParkTree(t,time)}));
     cottages.forEach(c=>objects.push({depth:c.y+c.d/2,draw:()=>drawTopHouse(c,true)}));
     // Draw the archive enclosure behind the building; its front and sides share the building's alignment.
     objects.push({depth:recordsEnclosure.y-recordsEnclosure.halfH,draw:()=>drawRecordsFence()});
@@ -1514,7 +1657,7 @@
 
   function exitRoom() {
     const house=houses.find(h=>h.room===state.activeRoom);
-    state.speechBubble=null;
+    state.speechBubble=null;state.talkingNpcId=null;
     state.scene="overworld";
     state.activeRoom=null;
     state.player={x:house?.anchor.x ?? 42,y:house?.anchor.y ?? 42,facing:"down",moving:false,walkTime:0};
@@ -1591,6 +1734,7 @@
         if(index>=0){state.handItem=worldItems.splice(index,1)[0];promptText.textContent=`HOLDING ${state.handItem.name} · Q TO DROP`;}
       }
       else if(target.type==="npc"){
+        state.talkingNpcId=target.item.id;
         state.speechBubble={id:target.item.id,text:target.item.line,until:state.now+5200};
       }
       else inspectAltar();
@@ -1613,10 +1757,11 @@
       }
       for(const cottage of cottages){if(hitsRect(cottage.x,cottage.y,cottage.w/2-.12,cottage.d/2-.12))return true;}
       // Separate stable: solid walls, open front aisle, and solid animals inside.
-      const stableDoor=Math.abs(next.x-stable.x)<1.00&&next.y>stable.y+stable.d/2-1.05&&next.y<stable.y+stable.d/2+.55;
+      const stableDoor=Math.abs(next.x-stable.x)<1.18&&next.y>stable.y+stable.d/2-.78&&next.y<stable.y+stable.d/2+.58;
       if(hitsRect(stable.x,stable.y,stable.w/2-.1,stable.d/2-.1)&&!stableDoor)return true;
       if(distance(next,altar)<1.08)return true;
       for(const tree of trees){if(Math.hypot(next.x-tree.x,next.y-tree.y)<.70)return true;}
+      for(const tree of parkTrees){if(Math.hypot(next.x-tree.x,next.y-tree.y)<.76)return true;}
       for(const d of decor){
         if(d.kind==="well"&&Math.hypot(next.x-d.x,next.y-d.y)<.62)return true;
         if(d.kind==="bench"&&hitsRect(d.x,d.y,.50,.22))return true;
@@ -1627,7 +1772,7 @@
       }
       if(hitsRect(workbench.x,workbench.y,.82,.42))return true;
       if(Math.hypot(next.x-windmill.x,next.y-windmill.y)<.48)return true;
-      for(const horse of horses){if(Math.hypot(next.x-horse.x,next.y-horse.y)<.78)return true;}
+      for(const horse of horses){if(Math.hypot(next.x-horse.x,next.y-horse.y)<.68)return true;}
       for(const lantern of lanterns){if(Math.hypot(next.x-lantern.x,next.y-lantern.y)<.20)return true;}
       // The library garden is open to the world. Only its fountain, pond and furniture block movement.
       const fountain={x:park.x-2.1,y:park.y-.4};
@@ -1635,9 +1780,6 @@
       const pond={x:park.x+5.5,y:park.y+.2};
       if(Math.abs(next.x-pond.x)<1.88&&Math.abs(next.y-pond.y)<1.36)return true;
       for(const bench of [{x:68.7,y:32.8},{x:73.7,y:35.0}])if(hitsRect(bench.x,bench.y,.62,.28))return true;
-      for(const visitor of parkVisitors){
-        if(Math.hypot(next.x-visitor.x,next.y-visitor.y)<.38)return true;
-      }
       // Fence around the Hall of Records is measured from the building's enclosure, not hard-coded elsewhere.
       const fx=recordsEnclosure.x,fy=recordsEnclosure.y,hw=recordsEnclosure.halfW,hh=recordsEnclosure.halfH;
       const left=fx-hw,right=fx+hw,top=fy-hh,bottom=fy+hh,gate=recordsEnclosure.gate;
@@ -1656,21 +1798,32 @@
   }
 
 
+  function npcOnRoad(x,y){
+    // NPC feet stay inside the width of the shared village paths. This prevents wall/fence shortcuts.
+    return pathSegments.some(seg=>segmentDistance(x,y,seg.a[0],seg.a[1],seg.b[0],seg.b[1])<Math.max(.38,seg.width*.62));
+  }
   function updateVillagers(dt){
     for(const n of parkVisitors){
       if(n.kind!=="walker"||!n.path?.length)continue;
+      if(state.speechBubble&&state.speechBubble.id===n.id&&state.now<state.speechBubble.until)continue;
       const target=n.path[n.pathIndex%n.path.length];
       const dx=target[0]-n.x,dy=target[1]-n.y,dist=Math.hypot(dx,dy);
       if(dist<.10){n.pathIndex=(n.pathIndex+1)%n.path.length;continue;}
       const step=Math.min(dist,(n.speed||.6)*dt);
-      n.x+=dx/dist*step;n.y+=dy/dist*step;n.walkTime=(n.walkTime||0)+dt;
+      const nx=n.x+dx/dist*step,ny=n.y+dy/dist*step;
+      if(npcOnRoad(nx,ny)){
+        n.x=nx;n.y=ny;n.walkTime=(n.walkTime||0)+dt;
+      }else{
+        // A waypoint that falls outside the shared path network gets skipped instead of cutting through scenery.
+        n.pathIndex=(n.pathIndex+1)%n.path.length;
+      }
     }
   }
 
   function update(dt) {
     updateVillagers(dt);
     state.altarLift += (state.found.size*7-state.altarLift)*Math.min(1,dt*1.35);
-    if(state.speechBubble&&state.now>state.speechBubble.until)state.speechBubble=null;
+    if(state.speechBubble&&state.now>state.speechBubble.until){state.speechBubble=null;state.talkingNpcId=null;}
     const k=state.keys;
     let dx=0,dy=0;
     if(state.scene==="overworld"){
