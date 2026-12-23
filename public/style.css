@@ -599,3 +599,6 @@ button:hover, .pixel-button:hover, .hud-button:hover, .nav-button:hover,
   .control-hint { left:auto; right:8px; bottom:8px; transform:none; gap:2px; padding:5px; font-size:4px; }
   .location-prompt { bottom:74px; font-size:5px; }
 }
+
+/* V10: hard nearest-neighbour scaling for a consistent retro pixel grid. */
+#game-canvas { image-rendering: pixelated !important; image-rendering: crisp-edges !important; }
