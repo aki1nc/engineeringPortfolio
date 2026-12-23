@@ -3,53 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101923">
+  <meta name="theme-color" content="#101a19">
+  <meta name="description" content="Aniket Patil's interactive engineering portfolio. Explore projects, robotics, mechanical design, and more.">
   <title>Aniket Patil | The Forgotten Workshop</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main id="app">
     <section id="title-screen" class="screen title-screen">
-      <div class="title-atmosphere"></div>
+      <div class="title-stars" aria-hidden="true"></div>
+      <div class="title-moon" aria-hidden="true"></div>
+      <div class="title-forest forest-left" aria-hidden="true"></div>
+      <div class="title-forest forest-right" aria-hidden="true"></div>
+      <div class="title-ground" aria-hidden="true"></div>
       <div class="title-content">
         <p class="eyebrow">A PERSONAL ENGINEERING PORTFOLIO</p>
+        <div class="title-mark" aria-hidden="true"><span>AP</span></div>
         <h1>ANIKET<br><span>PATIL</span></h1>
-        <p class="subtitle">Mechanical Design <i>·</i> Robotics <i>·</i> Engineering</p>
+        <p class="subtitle">MECHANICAL DESIGN <i>✦</i> ROBOTICS <i>✦</i> ENGINEERING</p>
         <div class="title-actions">
-          <button class="primary-btn" id="enter-world">ENTER THE WORKSHOP <span>↗</span></button>
-          <a class="quiet-btn" href="assets/resume.pdf" download>DOWNLOAD RESUME ↓</a>
-          <button class="quiet-btn" id="open-overview-title">EXPLORE SIMPLY</button>
-          <button class="quiet-btn" id="open-settings-title">SETTINGS</button>
+          <button class="pixel-btn primary-btn" id="enter-world"><span class="btn-icon">▶</span> ENTER THE WORKSHOP</button>
+          <a class="pixel-btn quiet-btn" href="assets/resume.pdf" download>DOWNLOAD RESUME <span>↓</span></a>
+          <button class="pixel-btn quiet-btn" id="open-overview-title">EXPLORE SIMPLY</button>
+          <button class="pixel-btn quiet-btn" id="open-settings-title">SETTINGS</button>
         </div>
-        <p class="title-hint">A world of projects, experiments, and things built by hand.</p>
+        <p class="title-hint">A quiet place for curious minds and things built by hand.</p>
       </div>
-      <div class="title-footer"><span>SCROLL LESS. EXPLORE MORE.</span><span>USE WASD OR ARROW KEYS</span></div>
+      <div class="title-footer"><span>THE FORGOTTEN WORKSHOP</span><span>WASD / ARROWS TO EXPLORE</span></div>
+      <div class="pixel-ground-detail" aria-hidden="true"></div>
     </section>
 
     <section id="world-screen" class="screen world-screen hidden">
       <header class="game-hud">
-        <a class="hud-name" href="#" id="hud-title">AP <span>/ THE FORGOTTEN WORKSHOP</span></a>
+        <a class="hud-name" href="#" id="hud-title"><span class="hud-mark">AP</span><span class="hud-divider">/</span><span>THE FORGOTTEN WORKSHOP</span></a>
         <div class="hud-right">
-          <span class="quest-status" id="quest-status">RUNE FRAGMENTS 0 / 4</span>
+          <div class="quest-status"><span class="rune-glyph">✧</span><span id="quest-status">RUNE FRAGMENTS 0 / 4</span><span class="rune-pips" id="rune-pips"><i></i><i></i><i></i><i></i></span></div>
           <button class="hud-button" id="hud-overview">PORTFOLIO</button>
           <button class="hud-button" id="pause-button">ESC / MENU</button>
         </div>
       </header>
       <div class="world-wrap">
-        <canvas id="world" aria-label="Pixel-art workshop world. Use the arrow keys or WASD to explore."></canvas>
-        <div class="world-tip" id="world-tip">WASD / ARROWS TO MOVE <span>·</span> E TO INTERACT</div>
-        <div class="interaction-prompt hidden" id="interaction-prompt">PRESS E TO ENTER</div>
+        <canvas id="world" aria-label="An explorable isometric pixel-art village. Use WASD or arrow keys to move, and E to interact."></canvas>
+        <div class="world-vignette" aria-hidden="true"></div>
+        <div class="world-tip" id="world-tip"><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span> MOVE <b>·</b> <span class="keycap">E</span> INTERACT</div>
+        <div class="interaction-prompt hidden" id="interaction-prompt"><span class="keycap">E</span> ENTER</div>
+        <div class="mobile-controls" id="mobile-controls" aria-label="Movement controls">
+          <button data-direction="up" aria-label="Move up">▲</button>
+          <div><button data-direction="left" aria-label="Move left">◀</button><button data-direction="down" aria-label="Move down">▼</button><button data-direction="right" aria-label="Move right">▶</button></div>
+        </div>
       </div>
-      <div class="world-bottom"><span id="location-label">THE OLD COURTYARD</span><span>FIND THE FOUR RUNES. RESTORE THE ALTAR.</span></div>
+      <div class="world-bottom"><span id="location-label">THE OLD COURTYARD</span><span>FOUR RUNES LIE HIDDEN THROUGHOUT THE GROVE</span></div>
     </section>
 
     <section id="overview-screen" class="screen overview-screen hidden">
       <header class="site-nav">
-        <a class="brand" href="#" id="overview-home">AP<span>.</span></a>
-        <nav>
+        <a class="brand" href="#" id="overview-home"><span class="brand-mark">AP</span><span class="brand-name">THE WORKSHOP</span></a>
+        <nav aria-label="Portfolio navigation">
           <a href="#about">ABOUT</a><a href="#projects">PROJECTS</a><a href="#experience">EXPERIENCE</a><a href="#skills">SKILLS</a>
         </nav>
         <div class="nav-actions">
@@ -60,8 +72,8 @@
       <div class="overview-content">
         <section class="hero-section" id="about">
           <div class="hero-copy">
-            <p class="eyebrow">ROBOTICS ENGINEERING · UC SANTA CRUZ</p>
-            <h2>Building things<br>that <em>move</em>, think,<br>and work.</h2>
+            <p class="eyebrow">ROBOTICS ENGINEERING <span>✦</span> UC SANTA CRUZ</p>
+            <h2>BUILDING THINGS<br>THAT <em>MOVE</em>,<br>THINK, AND WORK.</h2>
             <p class="hero-description">I'm Aniket, a Robotics Engineering student interested in mechanical design, intelligent systems, and turning rough ideas into working machines.</p>
             <div class="hero-links">
               <a href="https://github.com/aki1nc" target="_blank" rel="noreferrer">GITHUB ↗</a>
@@ -70,65 +82,68 @@
             </div>
           </div>
           <div class="hero-art">
-            <div class="art-frame"><div class="art-placeholder"><span>YOUR PHOTO / AVATAR</span><small>assets/images/profile.png</small></div></div>
+            <div class="art-frame"><div class="art-placeholder"><img class="slot-image" src="assets/images/profile.png" alt="Aniket Patil portrait"><span class="placeholder-sprite">✦</span><b>YOUR PHOTO / AVATAR</b><small>assets/images/profile.png</small></div></div>
             <div class="art-caption">CURRENTLY EXPLORING: ROBOTICS + AERODYNAMICS</div>
           </div>
         </section>
 
         <section class="content-section" id="projects">
-          <div class="section-heading"><p class="eyebrow">01 / SELECTED WORK</p><h2>Things I've built.</h2><p>From a small desk assistant to competition robots and aerodynamic analysis.</p></div>
+          <div class="section-heading"><p class="eyebrow">01 / SELECTED WORK</p><h2>THINGS I'VE BUILT.</h2><p>From a small desk assistant to competition robots and aerodynamic analysis.</p></div>
           <div class="project-grid">
             <article class="project-card featured">
-              <div class="project-image"><div class="image-placeholder"><b>PROJECT IMAGE</b><small>assets/images/dum-e.jpg</small></div><span class="image-index">PROJECT 01</span></div>
-              <div class="project-info"><div class="tag-row"><span>PERSONAL PROJECT</span><span>2026</span></div><h3>Personal Robotic Desk Assistant</h3><p>A multi-joint robotic arm designed to retrieve objects, deliver items on a schedule, and respond to voice commands.</p><ul><li>Redesigned the gripper with a Fin Ray mechanism for irregular objects.</li><li>Built a compact planetary gearbox to increase joint torque.</li><li>Integrated an ESP32, PCA9685, five servos, and PID-based positioning.</li></ul><div class="tech-line">ONSHAPE · ESP32 · CAD · EMBEDDED SYSTEMS</div></div>
+              <div class="project-image"><div class="image-placeholder"><img class="slot-image" src="assets/images/dum-e.jpg" alt="Personal robotic desk assistant project"><span>✦</span><b>PROJECT IMAGE</b><small>assets/images/dum-e.jpg</small></div><span class="image-index">PROJECT 01</span></div>
+              <div class="project-info"><div class="tag-row"><span>PERSONAL PROJECT</span><span>2026</span></div><h3>PERSONAL ROBOTIC DESK ASSISTANT</h3><p>A multi-joint robotic arm designed to retrieve objects, deliver items on a schedule, and respond to voice commands.</p><ul><li>Redesigned the gripper with a Fin Ray mechanism for irregular objects.</li><li>Built a compact planetary gearbox to increase joint torque.</li><li>Integrated an ESP32, PCA9685, five servos, and PID-based positioning.</li></ul><div class="tech-line">ONSHAPE · ESP32 · CAD · EMBEDDED SYSTEMS</div></div>
             </article>
             <article class="project-card">
-              <div class="project-image"><div class="image-placeholder"><b>PROJECT IMAGE</b><small>assets/images/frc-robot.jpg</small></div><span class="image-index">PROJECT 02</span></div>
-              <div class="project-info"><div class="tag-row"><span>COMPETITION ROBOTICS</span><span>2022–24</span></div><h3>FIRST Robotics Team 2854</h3><p>Mechanical design and subsystem development for a competition robot built to handle two different game pieces.</p><ul><li>Designed an articulated arm, intake system, and angling mechanism.</li><li>Developed a dual-game-piece intake while balancing weight and center of gravity.</li><li>Qualified for the 2024 FIRST Championship in Houston.</li></ul><div class="tech-line">SOLIDWORKS · FABRICATION · INTEGRATION</div></div>
+              <div class="project-image"><div class="image-placeholder"><img class="slot-image" src="assets/images/frc-robot.jpg" alt="FIRST Robotics Team 2854 robot"><span>✦</span><b>PROJECT IMAGE</b><small>assets/images/frc-robot.jpg</small></div><span class="image-index">PROJECT 02</span></div>
+              <div class="project-info"><div class="tag-row"><span>COMPETITION ROBOTICS</span><span>2022–24</span></div><h3>FIRST ROBOTICS TEAM 2854</h3><p>Mechanical design and subsystem development for a competition robot built to handle two different game pieces.</p><ul><li>Designed an articulated arm, intake system, and angling mechanism.</li><li>Developed a dual-game-piece intake while balancing weight and center of gravity.</li><li>Qualified for the 2024 FIRST Championship in Houston.</li></ul><div class="tech-line">CAD · FABRICATION · INTEGRATION</div></div>
             </article>
             <article class="project-card">
-              <div class="project-image"><div class="image-placeholder"><b>PROJECT IMAGE</b><small>assets/images/fsae.jpg</small></div><span class="image-index">PROJECT 03</span></div>
-              <div class="project-info"><div class="tag-row"><span>FORMULA SAE</span><span>2026–PRESENT</span></div><h3>Formula Slug Racing</h3><p>Aerodynamics work focused on mesh conversion and front-wing design analysis.</p><ul><li>Developed a C++ tool to convert ANSYS mesh files for OpenFOAM.</li><li>Validated converted meshes by importing and running them in OpenFOAM.</li><li>Researched NACA profiles and compared front-wing configurations in SimScale.</li></ul><div class="tech-line">C++ · ANSYS · OPENFOAM · SIMSCALE</div></div>
+              <div class="project-image"><div class="image-placeholder"><img class="slot-image" src="assets/images/fsae.jpg" alt="Formula Slug Racing aerodynamics project"><span>✦</span><b>PROJECT IMAGE</b><small>assets/images/fsae.jpg</small></div><span class="image-index">PROJECT 03</span></div>
+              <div class="project-info"><div class="tag-row"><span>FORMULA SAE</span><span>2026–PRESENT</span></div><h3>FORMULA SLUG RACING</h3><p>Aerodynamics work focused on mesh conversion and front-wing design analysis.</p><ul><li>Developed a C++ tool to convert ANSYS mesh files for OpenFOAM.</li><li>Validated converted meshes by importing and running them in OpenFOAM.</li><li>Researched NACA profiles and compared front-wing configurations in SimScale.</li></ul><div class="tech-line">C++ · ANSYS · OPENFOAM · SIMSCALE</div></div>
             </article>
           </div>
         </section>
 
         <section class="content-section experience-section" id="experience">
-          <div class="section-heading"><p class="eyebrow">02 / THE WORK BEHIND THE WORK</p><h2>Experience.</h2></div>
+          <div class="section-heading"><p class="eyebrow">02 / THE WORK BEHIND THE WORK</p><h2>EXPERIENCE.</h2></div>
           <div class="timeline">
-            <article><div class="timeline-date">OCT 2026 — PRESENT</div><div><h3>Aerodynamics Subsystem Member</h3><p class="org">UCSC Formula Slug Racing · Santa Cruz, CA</p><p>Built a mesh-conversion workflow for ANSYS and OpenFOAM, then used simulation to study front-wing configurations and aerodynamic performance.</p></div></article>
-            <article><div class="timeline-date">AUG 2022 — JUL 2024</div><div><h3>Robotics Team Member · Design Lead</h3><p class="org">FIRST Robotics Team 2854 · San Jose, CA</p><p>Coordinated mechanical design and subsystem development. Designed assemblies, supported fabrication and electrical integration, and competed at regional events and the 2024 FIRST Championship.</p></div></article>
-            <article><div class="timeline-date">JUN 2025 — JAN 2026</div><div><h3>Data Management Intern</h3><p class="org">Future Health Innovation Labs · Remote</p><p>Cleaned and validated healthcare datasets for LLM training, organized research data, and used SQL and n8n workflows to reduce repetitive manual tasks.</p></div></article>
-            <article><div class="timeline-date">JUL 2024 — SEP 2026</div><div><h3>Swim Instructor & Lifeguard</h3><p class="org">YMCA · San Jose, CA</p><p>Instructed swimmers across age groups and skill levels, adapting lessons for neurodivergent students and swimmers with physical disabilities.</p></div></article>
-            <article><div class="timeline-date">FEB 2024 — JUL 2024</div><div><h3>Digital Marketing Intern</h3><p class="org">BK International Education Consultancy · Remote</p><p>Supported content and outreach, reviewed campaign performance, and coordinated tasks across a five-intern team.</p></div></article>
+            <article><div class="timeline-date">OCT 2026 — PRESENT</div><div><h3>AERODYNAMICS SUBSYSTEM MEMBER</h3><p class="org">UCSC Formula Slug Racing · Santa Cruz, CA</p><p>Built a mesh-conversion workflow for ANSYS and OpenFOAM, then used simulation to study front-wing configurations and aerodynamic performance.</p></div></article>
+            <article><div class="timeline-date">AUG 2022 — JUL 2024</div><div><h3>ROBOTICS TEAM MEMBER · DESIGN LEAD</h3><p class="org">FIRST Robotics Team 2854 · San Jose, CA</p><p>Coordinated mechanical design and subsystem development. Designed assemblies, supported fabrication and electrical integration, and competed at regional events and the 2024 FIRST Championship.</p></div></article>
+            <article><div class="timeline-date">JUN 2025 — JAN 2026</div><div><h3>DATA MANAGEMENT INTERN</h3><p class="org">Future Health Innovation Labs · Remote</p><p>Cleaned and validated healthcare datasets for LLM training, organized research data, and used SQL and n8n workflows to reduce repetitive manual tasks.</p></div></article>
+            <article><div class="timeline-date">JUL 2024 — SEP 2026</div><div><h3>SWIM INSTRUCTOR & LIFEGUARD</h3><p class="org">YMCA · San Jose, CA</p><p>Instructed swimmers across age groups and skill levels, adapting lessons for neurodivergent students and swimmers with physical disabilities.</p></div></article>
+            <article><div class="timeline-date">FEB 2024 — JUL 2024</div><div><h3>DIGITAL MARKETING INTERN</h3><p class="org">BK International Education Consultancy · Remote</p><p>Supported content and outreach, reviewed campaign performance, and coordinated tasks across a five-intern team.</p></div></article>
           </div>
         </section>
 
         <section class="content-section skills-section" id="skills">
-          <div class="section-heading"><p class="eyebrow">03 / TOOLS OF THE TRADE</p><h2>Skills & toolkit.</h2></div>
+          <div class="section-heading"><p class="eyebrow">03 / TOOLS OF THE TRADE</p><h2>SKILLS & TOOLKIT.</h2></div>
           <div class="skills-grid">
-            <div><span class="skill-number">01</span><h3>Mechanical & Manufacturing</h3><p>Onshape, SolidWorks, CNC machining, laser cutting, FDM 3D printing, pneumatic systems</p></div>
-            <div><span class="skill-number">02</span><h3>Simulation</h3><p>ANSYS, OpenFOAM, SimScale</p></div>
-            <div><span class="skill-number">03</span><h3>Embedded Systems</h3><p>ESP32, PCA9685, PID control, Bluetooth</p></div>
-            <div><span class="skill-number">04</span><h3>Programming</h3><p>C++, Python, Java, JavaScript, TypeScript, SQL</p></div>
+            <div><span class="skill-number">01</span><h3>MECHANICAL & MANUFACTURING</h3><p>Onshape, SolidWorks, CNC machining, laser cutting, FDM 3D printing, pneumatic systems</p></div>
+            <div><span class="skill-number">02</span><h3>SIMULATION</h3><p>ANSYS, OpenFOAM, SimScale</p></div>
+            <div><span class="skill-number">03</span><h3>EMBEDDED SYSTEMS</h3><p>ESP32, PCA9685, PID control, Bluetooth</p></div>
+            <div><span class="skill-number">04</span><h3>PROGRAMMING</h3><p>C++, Python, Java, JavaScript, TypeScript, SQL</p></div>
           </div>
-          <div class="certs"><h3>Certifications & training</h3><p>Onshape Fundamentals · UCSC CNC Machine Safety · UCSC Laser Cutter Safety · Harvard CS50x · Anthropic Academy Certifications</p></div>
+          <div class="certs"><h3>CERTIFICATIONS & TRAINING</h3><p>Onshape Fundamentals · UCSC CNC Machine Safety · UCSC Laser Cutter Safety · Harvard CS50x · Anthropic Academy Certifications</p></div>
         </section>
-        <footer class="site-footer"><div><span class="eyebrow">HAVE SOMETHING IN MIND?</span><h2>Let's make it work.</h2></div><a href="mailto:aniket1608@gmail.com">aniket1608@gmail.com ↗</a><p>© 2026 ANIKET PATIL · BUILT WITH CURIOSITY</p></footer>
+        <footer class="site-footer"><div><span class="eyebrow">HAVE SOMETHING IN MIND?</span><h2>LET'S MAKE IT WORK.</h2></div><a href="mailto:aniket1608@gmail.com">aniket1608@gmail.com ↗</a><div class="footer-socials"><a href="https://github.com/aki1nc" target="_blank" rel="noreferrer">GITHUB</a><a href="https://www.linkedin.com/in/aniket-patil-25b961211/" target="_blank" rel="noreferrer">LINKEDIN</a></div><p>© 2026 ANIKET PATIL · BUILT WITH CURIOSITY</p></footer>
       </div>
     </section>
 
     <div id="modal-backdrop" class="modal-backdrop hidden">
-      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <button class="modal-close" id="modal-close" aria-label="Close">×</button>
-        <p class="eyebrow" id="modal-kicker">THE WORKSHOP</p><h2 id="modal-title">A place to build.</h2><div id="modal-body"></div>
-        <div class="modal-actions"><button class="primary-btn" id="modal-action">VIEW PORTFOLIO</button><button class="quiet-btn" id="modal-secondary">CLOSE</button></div>
+      <section class="modal pixel-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-topline"><span id="modal-kicker">LOCATION DISCOVERED</span><button class="modal-close" id="modal-close" aria-label="Close">×</button></div>
+        <h2 id="modal-title">A PLACE TO BUILD.</h2>
+        <div id="modal-body" class="modal-body"></div>
+        <div class="modal-actions"><button class="pixel-btn primary-btn" id="modal-action">VIEW FULL SECTION</button><button class="pixel-btn quiet-btn" id="modal-secondary">KEEP EXPLORING</button></div>
+        <div class="modal-timebar"><span id="modal-timebar-fill"></span></div>
+        <p class="modal-auto-close">THIS NOTE FADES IN A MOMENT · ESC TO CLOSE</p>
       </section>
     </div>
 
     <div id="pause-overlay" class="pause-overlay hidden">
-      <div class="pause-panel"><p class="eyebrow">THE FORGOTTEN WORKSHOP</p><h2>Take a moment.</h2>
-        <button class="primary-btn" id="resume-game">RESUME EXPLORATION</button>
+      <div class="pause-panel pixel-panel"><p class="eyebrow">THE FORGOTTEN WORKSHOP</p><h2>TAKE A MOMENT.</h2>
+        <button class="pixel-btn primary-btn" id="resume-game">RESUME EXPLORATION</button>
         <button class="pause-link" id="pause-overview">PORTFOLIO OVERVIEW</button>
         <a class="pause-link" href="assets/resume.pdf" download>DOWNLOAD RESUME</a>
         <button class="pause-link" id="pause-settings">SETTINGS</button>
@@ -137,11 +152,11 @@
     </div>
 
     <div id="settings-overlay" class="settings-overlay hidden">
-      <div class="settings-panel"><button class="modal-close" id="settings-close" aria-label="Close">×</button><p class="eyebrow">PREFERENCES</p><h2>Settings</h2>
-        <label for="music-volume">Music volume <output id="music-value">0%</output></label><input id="music-volume" type="range" min="0" max="100" value="0">
-        <label for="sfx-volume">Sound effects <output id="sfx-value">35%</output></label><input id="sfx-volume" type="range" min="0" max="100" value="35">
-        <label class="toggle-label"><input id="reduced-motion" type="checkbox"> Reduce motion</label>
-        <p class="settings-note">Audio is off by default. You can add your own music file later in the project.</p>
+      <div class="settings-panel pixel-panel"><div class="modal-topline"><span>PREFERENCES</span><button class="modal-close" id="settings-close" aria-label="Close">×</button></div><h2>SETTINGS</h2>
+        <label for="music-volume">MUSIC VOLUME <output id="music-value">0%</output></label><input id="music-volume" type="range" min="0" max="100" value="0">
+        <label for="sfx-volume">SOUND EFFECTS <output id="sfx-value">35%</output></label><input id="sfx-volume" type="range" min="0" max="100" value="35">
+        <label class="toggle-label"><input id="reduced-motion" type="checkbox"> REDUCE MOTION</label>
+        <p class="settings-note">AUDIO STARTS OFF. YOU CAN ADD A MUSIC FILE LATER IN THE PROJECT.</p>
       </div>
     </div>
   </main>

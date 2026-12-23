@@ -1,5 +1,5 @@
-Add your images here using these filenames:
-profile.png
-dum-e.jpg
-frc-robot.jpg
-fsae.jpg
+Drop your images in this folder using these names. The website swaps the placeholder panel for the image automatically:
+- profile.png
+- dum-e.jpg
+- frc-robot.jpg
+- fsae.jpg
